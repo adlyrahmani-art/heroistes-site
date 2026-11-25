@@ -5,22 +5,18 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import RichText from "@/components/RichText";
 import LogoSmoke3D from "@/components/LogoSmoke3D";
-import { clean, editAttr } from "@/sanity/lib/clean";
-import { imageUrl } from "@/sanity/lib/image";
-import type { HomeDoc, PlanData, PourquoiData } from "./homeTypes";
+import { pourquoi } from "@/content/pourquoi";
 import styles from "./B2BSections.module.css";
 
 gsap.registerPlugin(ScrollTrigger);
 
 /**
- * Blocs 9.5 et 9.6 sur un même fond clair : le symbole 3D en particules floues
+ * Bloc 9.5 « Pourquoi » sur fond clair : le symbole 3D en particules floues
  * (qui se disperse puis se reconstruit) reste derrière (calque profond).
- * Transitions en parallaxe (réf. calques d'Osmo) :
- * - Expertises → Pourquoi : la section claire glisse par-dessus la sombre, qui recule plus lentement ;
- * - Pourquoi → Plan : le contenu qui sort ralentit et s'estompe pendant que le suivant arrive.
- * Les espacements internes restent ceux des maquettes (aucun décalage à l'intérieur des sections).
+ * Transition en parallaxe (réf. calques d'Osmo) : la section claire glisse par-dessus
+ * la piste Expertises, qui recule plus lentement.
  */
-export default function B2BSections({ pourquoi, plan, doc }: { pourquoi: PourquoiData; plan: PlanData; doc: HomeDoc }) {
+export default function B2BSections() {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -35,12 +31,12 @@ export default function B2BSections({ pourquoi, plan, doc }: { pourquoi: Pourquo
         trigger: root,
         start: "top 60px",
         end: "bottom 60px",
-        // Image suivante : passe après la piste Expertises, qui remet « dark » en sortant
-        onToggle: (self) =>
-          requestAnimationFrame(
-            () =>
-              (document.body.dataset.tone = self.isActive ? "light" : "dark"),
-          ),
+        // Image suivante : passe après la piste Expertises, qui remet « dark » en sortant.
+        // En sortant par le bas, on laisse la section Cas clients régler la couleur (sinon les deux
+        // déclencheurs, au même point de défilement, se disputaient et le header restait blanc).
+        onEnter: () => requestAnimationFrame(() => (document.body.dataset.tone = "light")),
+        onEnterBack: () => requestAnimationFrame(() => (document.body.dataset.tone = "light")),
+        onLeaveBack: () => requestAnimationFrame(() => (document.body.dataset.tone = "dark")),
       });
 
       if (reduce) return;
@@ -74,33 +70,6 @@ export default function B2BSections({ pourquoi, plan, doc }: { pourquoi: Pourquo
           },
         );
       }
-
-      // Pourquoi → Plan : sortie ralentie et estompée, entrée qui rattrape
-      const out = root.querySelector<HTMLElement>("[data-exit]");
-      const next = root.querySelector<HTMLElement>("[data-enter]");
-      if (out && next) {
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: next,
-            start: "top 80%",
-            end: "top 20%",
-            scrub: true,
-            invalidateOnRefresh: true,
-          },
-        });
-        tl.fromTo(
-          out,
-          { y: 0, opacity: 1 },
-          { y: () => innerHeight * 0.14, opacity: 0.3, ease: "none" },
-          0,
-        );
-        tl.fromTo(
-          next,
-          { y: () => innerHeight * 0.12 },
-          { y: 0, ease: "none" },
-          0,
-        );
-      }
     }
 
     // Entrées : un bloc monte dès qu'il entre à l'écran. IntersectionObserver plutôt qu'un seuil
@@ -128,145 +97,59 @@ export default function B2BSections({ pourquoi, plan, doc }: { pourquoi: Pourquo
         <LogoSmoke3D className={styles.smoke} />
       </div>
 
-      {/* Bloc 9.5 · Pourquoi une agence spécialisée */}
+      {/* Bloc 9.5 · Pourquoi une agence 100 % B2B (maquette « Section Pourquoi choisir Md2 », contenu statique) */}
       <section
         id="pourquoi"
         className={`${styles.section} ${styles.pourquoi}`}
         aria-labelledby="pourquoi-title"
       >
-        <div data-exit>
-          <header data-in>
-            <h2 id="pourquoi-title" className={styles.title}>
-              {pourquoi.title?.map((l, k) => (
-                <span key={k}>{l}</span>
-              ))}
-            </h2>
-            <p className={styles.intro}>
-              <RichText text={pourquoi.intro ?? ""} />
+        <div>
+          <header className={styles.why}>
+            {pourquoi.founders.map((p, i) => (
+              <figure key={p.src} className={`${styles.founder} ${i ? styles.founderR : ""}`} data-in>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={p.src} alt={p.alt} width={p.w} height={p.h} loading="lazy" />
+              </figure>
+            ))}
+            <div className={styles.whyHead} data-in>
+              <p className={styles.eyebrow}>{pourquoi.eyebrow}</p>
+              <h2 id="pourquoi-title" className={`${styles.title} ${styles.whyTitle}`}>
+                {pourquoi.title.map((l) => (
+                  <span key={l}>{l}</span>
+                ))}
+              </h2>
+            </div>
+            <p className={`${styles.intro} ${styles.whyIntro}`} data-in>
+              {pourquoi.intro}
             </p>
           </header>
 
           <ul className={styles.reasons}>
-            {pourquoi.items?.map((it, i) => {
-              const key = clean(it._key);
-              const src = imageUrl(it.image, 634, 1084); // ratio 317 / 542, le point focal s'applique
-              return (
-                <li
-                  key={key}
-                  className={`${styles.reason} ${i === 1 ? styles.reasonMid : ""}`}
-                >
-                  <figure
-                    className={styles.portrait}
-                    data-in
-                    data-sanity={editAttr(doc, `pourquoi.items[_key=="${key}"].image`)}
-                  >
-                    {src && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={src}
-                        alt={clean(it.image?.alt ?? "")}
-                        width={317}
-                        height={542}
-                        loading="lazy"
-                      />
-                    )}
-                  </figure>
-                  <div className={styles.reasonText} data-in>
-                    <h3 className={styles.h3}>
-                      {it.title?.map((l, k) => (
-                        <span key={k}>{l}</span>
-                      ))}
-                    </h3>
-                    <p className={styles.text}>
-                      <RichText text={it.text ?? ""} />
-                    </p>
-                  </div>
-                </li>
-              );
-            })}
+            {pourquoi.items.map((it, i) => (
+              <li key={it.photo.src} className={`${styles.reason} ${i === 1 ? styles.reasonMid : ""}`}>
+                <figure className={styles.portrait} data-in>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={it.photo.src} alt={it.photo.alt} width={it.photo.w} height={it.photo.h} loading="lazy" />
+                </figure>
+                <div className={styles.reasonText} data-in>
+                  <h3 className={styles.h3}>
+                    {it.title.map((l) => (
+                      <span key={l}>{l}</span>
+                    ))}
+                  </h3>
+                  <p className={styles.text}>
+                    <RichText text={it.text} />
+                  </p>
+                </div>
+              </li>
+            ))}
           </ul>
 
-          <p className={styles.outro} data-in>
-            <strong>{pourquoi.outro}</strong>
+          <p className={styles.whyOutro} data-in>
+            {pourquoi.outro}
           </p>
-          <a
-            href={clean(pourquoi.cta?.href ?? "")}
-            className={`btn btn-ghost ${styles.cta}`}
-            data-in
-          >
-            {pourquoi.cta?.label}
-          </a>
-        </div>
-      </section>
-
-      {/* Bloc 9.6 · Du plan aux résultats */}
-      <section
-        id="plan"
-        className={`${styles.section} ${styles.plan}`}
-        aria-labelledby="plan-title"
-      >
-        <div data-enter>
-          <header data-in>
-            <h2 id="plan-title" className={styles.title}>
-              <span>{plan.title}</span>
-              <span className={styles.subtitle}>{plan.subtitle}</span>
-            </h2>
-            <p className={styles.intro}>
-              <RichText text={plan.intro ?? ""} />
-            </p>
-          </header>
-
-          <ol className={styles.steps}>
-            {plan.steps?.map((s, i) => {
-              const key = clean(s._key);
-              const src = imageUrl(s.image, 1250, 1086); // ratio 625 / 543, le point focal s'applique
-              return (
-                <li key={key} className={styles.step}>
-                  <figure
-                    className={styles.landscape}
-                    data-in
-                    data-sanity={editAttr(doc, `plan.steps[_key=="${key}"].image`)}
-                  >
-                    {src && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={src}
-                        alt={clean(s.image?.alt ?? "")}
-                        width={625}
-                        height={543}
-                        loading="lazy"
-                      />
-                    )}
-                  </figure>
-                  <div className={styles.stepText} data-in>
-                    <h3 className={styles.h3}>
-                      <span className="visually-hidden">{i + 1}. </span>
-                      {s.title?.map((l, k) => (
-                        <span key={k}>{l}</span>
-                      ))}
-                    </h3>
-                    <p className={styles.text}>
-                      <RichText text={s.text ?? ""} />
-                    </p>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-
-          <div className={styles.outro} data-in>
-            {plan.outro?.map((p, k) => (
-              <p key={k}>
-                <strong>{p}</strong>
-              </p>
-            ))}
-          </div>
-          <a
-            href={clean(plan.cta?.href ?? "")}
-            className={`btn btn-ghost ${styles.cta}`}
-            data-in
-          >
-            {plan.cta?.label}
+          <a href={pourquoi.cta.href} className={`btn btn-ghost ${styles.cta} ${styles.whyCta}`} data-in>
+            {pourquoi.cta.label}
           </a>
         </div>
       </section>

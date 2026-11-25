@@ -1,4 +1,4 @@
-/* Cotes : maquettes « Section Pourquoi choisir » et « … du plan aux résultats » (1920 de large) */
+/* Cotes : maquette « Section Pourquoi choisir Md2 » (1920 de large) */
 .scene {
   /* Sections verticales : l'échelle suit la largeur seule (pas de contrainte de hauteur) */
   --u: calc(100vw / 1920);
@@ -8,7 +8,7 @@
   color: var(--encre);
 }
 
-/* Fond animé (symbole 3D flou) fixe pendant la traversée des deux sections (calque le plus profond) */
+/* Fond animé (symbole 3D flou) fixe pendant la traversée de la section (calque le plus profond) */
 .bg {
   position: sticky;
   top: 0;
@@ -33,12 +33,6 @@
   padding: calc(115 * var(--u)) calc(242 * var(--u)) calc(150 * var(--u));
   pointer-events: none; /* la souris atteint la fumée entre les blocs… */
 }
-/* Espacements relevés sur la maquette « … du plan aux résultats » */
-.plan {
-  padding-top: calc(125 * var(--u));
-  /* respiration avant la section suivante */
-  padding-bottom: calc(170 * var(--u));
-}
 .section :is(header, p, figure, a, li > div, ol, ul) {
   pointer-events: auto; /* …mais le contenu reste sélectionnable et cliquable */
 }
@@ -51,12 +45,6 @@
   font-size: max(34px, calc(80 * var(--u)));
   line-height: 1;
   letter-spacing: -0.03em;
-}
-.subtitle {
-  margin-top: 0.08em;
-  text-transform: none;
-  font-size: 0.7em;
-  line-height: 1;
 }
 
 .intro {
@@ -119,70 +107,120 @@
   margin: 0 0 calc(60 * var(--u));
 }
 
-.portrait,
-.landscape {
+.portrait {
   margin: 0;
   overflow: hidden;
 }
 .portrait {
   aspect-ratio: 317 / 542;
 }
-.landscape {
-  aspect-ratio: 625 / 543;
-}
-.portrait img,
-.landscape img {
+.portrait img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-/* ---------- 9.6 : deux volets ---------- */
-.steps {
-  display: grid;
-  grid-template-columns: repeat(2, calc(627 * var(--u)));
-  column-gap: calc(185 * var(--u));
-  margin: calc(110 * var(--u)) 0 0;
-  padding: 0;
-  list-style: none;
+/* ---------- 9.5 (maquette « Section Pourquoi choisir Md2 ») : les deux fondateurs encadrent le titre ---------- */
+.pourquoi {
+  padding-top: calc(160 * var(--u));
+  padding-bottom: calc(174 * var(--u));
 }
-.stepText {
+.why {
+  display: grid;
+  grid-template-columns: calc(319 * var(--u)) 1fr calc(319 * var(--u));
+}
+.founder {
+  grid-area: 1 / 1;
+  margin: 0;
+}
+.founderR {
+  grid-area: 1 / 3;
+}
+.founder img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.whyHead {
+  grid-area: 1 / 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: calc(38 * var(--u));
+  text-align: center;
+}
+.eyebrow {
+  font-weight: 700;
+  font-size: max(14px, calc(19 * var(--u)));
+  line-height: 1.2;
+}
+.whyTitle {
+  align-items: center;
+  font-size: max(34px, calc(66 * var(--u)));
+  margin-top: calc(34 * var(--u));
+  line-height: 0.83;
+  letter-spacing: -0.02em;
+}
+.whyIntro {
+  grid-column: 1 / -1;
+  justify-self: center;
+  margin-top: calc(74 * var(--u));
+  max-width: calc(1060 * var(--u));
+  font-size: max(14px, calc(16 * var(--u)));
+  text-align: center;
+}
+.pourquoi .reasons {
+  margin-top: calc(127 * var(--u));
+}
+.pourquoi .h3 {
+  font-size: max(26px, calc(42 * var(--u)));
+}
+.pourquoi .reasonText {
   margin-top: calc(50 * var(--u));
 }
-/* Titres alignés par le bas, quel que soit leur nombre de lignes */
-.stepText .h3 {
-  min-height: 2em;
-  justify-content: flex-end;
+.pourquoi .reasonMid {
+  padding-top: calc(84 * var(--u));
 }
-.stepText .text {
-  max-width: calc(560 * var(--u));
-  min-width: min(100%, 260px);
+.pourquoi .reasonMid .reasonText {
+  margin: 0 0 calc(46 * var(--u));
+}
+.whyOutro {
+  margin-top: calc(150 * var(--u));
+  font-family: var(--font-display);
+  font-size: max(26px, calc(41 * var(--u)));
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+.pourquoi .whyCta {
+  display: block;
+  width: fit-content;
+  margin: calc(113 * var(--u)) auto 0;
+}
+/* Photos à leur format d'origine (ordinateur) */
+@media (min-width: 1025px) {
+  .pourquoi .portrait {
+    aspect-ratio: auto;
+  }
+  .pourquoi .portrait img {
+    height: auto;
+  }
+  .pourquoi .h3 span {
+    white-space: nowrap;
+  }
+  /* Le texte déborde un peu de la colonne photo, comme sur la maquette */
+  .pourquoi .reasonText .text {
+    width: calc(340 * var(--u));
+    max-width: none;
+  }
 }
 
-/* ---------- Conclusion + bouton ---------- */
-.outro {
-  margin-top: calc(68 * var(--u));
-  max-width: calc(830 * var(--u));
-  min-width: min(100%, 320px);
-  font-size: max(14px, calc(16.5 * var(--u)));
-  line-height: 1.45;
-}
-.outro strong {
-  font-weight: 700;
-}
-.plan .outro {
-  margin-top: calc(110 * var(--u));
-  max-width: calc(1440 * var(--u));
-}
 .cta {
   margin-top: calc(49 * var(--u));
   padding: max(12px, calc(15 * var(--u))) max(18px, calc(28 * var(--u)));
   min-width: calc(270 * var(--u));
   text-align: center;
-}
-.plan .cta {
-  margin-top: calc(85 * var(--u));
 }
 
 /* ---------- Entrées ---------- */
@@ -203,8 +241,7 @@
   .section {
     padding: var(--section-y) var(--gut);
   }
-  .reasons,
-  .steps {
+  .reasons {
     grid-template-columns: 1fr;
     row-gap: 56px;
   }
@@ -221,15 +258,43 @@
     max-width: 560px;
     aspect-ratio: 4 / 3;
   }
-  .stepText .h3 {
-    min-height: 0;
+  /* Pourquoi : titre en tête, les deux fondateurs côte à côte dessous */
+  .why {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .whyHead {
+    grid-area: 1 / 1 / 2 / 3;
+    padding: 0 0 16px;
+  }
+  .founder {
+    grid-area: 2 / 1;
+  }
+  .founderR {
+    grid-area: 2 / 2;
+  }
+  .whyIntro {
+    grid-area: 3 / 1 / 4 / 3;
+    margin-top: 16px;
+  }
+  .pourquoi .reasons {
+    margin-top: 56px;
+  }
+  .pourquoi .reasonMid {
+    padding-top: 0;
+  }
+  .pourquoi .reasonMid .reasonText {
+    margin: 32px 0 0;
+  }
+  .whyOutro {
+    margin-top: 72px;
+  }
+  .pourquoi .whyCta {
+    margin-top: 40px;
   }
   /* Texte sur toute la largeur de l'écran */
   .intro,
-  .reasonText .text,
-  .stepText .text,
-  .outro,
-  .plan .outro {
+  .reasonText .text {
     max-width: none;
   }
 }

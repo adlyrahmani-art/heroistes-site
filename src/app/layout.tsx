@@ -7,7 +7,9 @@ const spaceMono = Space_Mono({ variable: "--font-space-mono", subsets: ["latin"]
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={`${gloock.variable} ${dmSerif.variable} ${onest.variable} ${spaceMono.variable}`}>
+    // suppressHydrationWarning : certaines extensions de navigateur ajoutent des attributs à <html>
+    // avant React (ex. « crxemulator »), ce qui déclenchait une fausse alerte d'hydratation.
+    <html lang="fr" suppressHydrationWarning className={`${gloock.variable} ${dmSerif.variable} ${onest.variable} ${spaceMono.variable}`}>
       <body>{children}</body>
     </html>
   );

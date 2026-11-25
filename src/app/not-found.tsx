@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * Page 404 (maquette « Page - 404 Md »). Sert aux URL inconnues et aux notFound() de toutes les routes.
+ * Page 404 (maquette « Page - 404 Md2 »). Sert aux URL inconnues et aux notFound() de toutes les routes.
  * Rendue sous la mise en page racine : elle importe donc elle-même les styles globaux.
  */
 export default function NotFound() {
@@ -38,20 +38,7 @@ export default function NotFound() {
         <div className="fx-grain" aria-hidden="true" />
 
         <div className={styles.content}>
-          <nav aria-label="Fil d’Ariane" className={styles.crumb}>
-            <Link href="/">Accueil</Link>
-            <span aria-hidden="true">/</span>
-            <span aria-current="page">Page introuvable</span>
-          </nav>
-          <p className={styles.eyebrow}>
-            Erreur 404 <span aria-hidden="true">·</span> Rapport d’audit de page
-          </p>
-          <h1 className={styles.title}>
-            <span className={styles.l1}>Cette page ne rapportait rien.</span>
-            <span className={styles.l2}>
-              On l’a <span className={styles.hl}>arrêtée.</span>
-            </span>
-          </h1>
+          <h1 className={styles.title}>Erreur 404</h1>
           <p className={styles.text}>
             Chez Héroïstes, chaque action est jugée sur vos ventes. Même nos pages.{" "}
             <br />

@@ -15,7 +15,5 @@ export function nativeSize(asset: { metadata?: { dimensions?: { width?: number |
 }
 export type ExpertisesData = NonNullable<Home["expertises"]>;
 export type ExpertiseCardData = NonNullable<ExpertisesData["cards"]>[number];
-export type PourquoiData = NonNullable<Home["pourquoi"]>;
-export type PlanData = NonNullable<Home["plan"]>;
 export type CasClientsData = NonNullable<Home["casClients"]>;
 export type CaseData = NonNullable<CasClientsData["cases"]>[number];

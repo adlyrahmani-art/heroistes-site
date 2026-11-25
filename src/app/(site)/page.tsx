@@ -47,8 +47,8 @@ export default async function Home() {
         {/* Section Expertises : défilement horizontal, puis retour au vertical */}
         {home.expertises && <Expertises expertises={home.expertises} doc={doc} />}
 
-        {/* Pourquoi une agence B2B + Du plan aux résultats : fond fumée WebGL et parallaxe en calques */}
-        {home.pourquoi && home.plan && <B2BSections pourquoi={home.pourquoi} plan={home.plan} doc={doc} />}
+        {/* Pourquoi une agence B2B : fond fumée WebGL et parallaxe en calques */}
+        <B2BSections />
 
         {/* Cas clients : intro puis cas épinglés, dévoilés un à un (réf. mattis « We build websites ») */}
         {home.casClients && <CasClients casClients={home.casClients} doc={doc} />}
