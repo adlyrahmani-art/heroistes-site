@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 
-// Tracé de la maquette « Section1 -Header - Piste 1 Le héros dans la foule » (repère 1920 × 1080).
+// Tracé de la maquette « Section1 -Header - Piste 3 La ligne d'arrivée » (repère 1920 × 1080).
 // Chaque point porte une pastille turquoise, coude compris (maquette « Section1 -Header new »).
 const POINTS: [number, number][] = [
   [1738, 176],

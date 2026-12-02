@@ -25,6 +25,8 @@ export type Project = {
   /** Chiffre clé ; « + » et « ° » sont dessinés en traits fins. */
   figure: { value: string; suffix?: "+" | "°"; text: string };
   tags: CaseTag[];
+  /** Projet pas encore terminé : carte visible mais sans lien, et absent des projets voisins. */
+  soon?: boolean;
 };
 
 const acquisition: CaseTag = { label: "Acquisition et performance", key: "acquisition" };
@@ -107,6 +109,7 @@ export const projects: Project[] = [
     subtitle: "Clarifier l’offre pour construire une stratégie digitale au service de l’acquisition",
     figure: { value: "En cours", text: "socle stratégique posé, refonte du site en cours" },
     tags: [conseil, branding, digital],
+    soon: true,
   },
 ];
 
@@ -114,13 +117,16 @@ export const caseHref = (slug: string) => `/cas-clients/${slug}`;
 
 export const getProject = (slug: string) => projects.find((p) => p.slug === slug);
 
-/** Projets voisins dans l'ordre du listing, en boucle. */
+/** Projets voisins dans l'ordre du listing, en boucle, sans les projets pas encore terminés. */
 export function getCaseNav(slug: string): { prev: CaseNavItem; next: CaseNavItem } | undefined {
   const i = projects.findIndex((p) => p.slug === slug);
   if (i < 0) return undefined;
-  const item = (label: string, j: number): CaseNavItem => {
-    const p = projects[(j + projects.length) % projects.length];
+  const item = (label: string, step: 1 | -1): CaseNavItem => {
+    let j = i;
+    do j = (j + step + projects.length) % projects.length;
+    while (projects[j].soon);
+    const p = projects[j];
     return { label, name: p.shortName ?? p.name, href: caseHref(p.slug), image: `/images/cases/${p.slug}.png` };
   };
-  return { prev: item("Projet précédent", i - 1), next: item("Projet suivant", i + 1) };
+  return { prev: item("Projet précédent", -1), next: item("Projet suivant", 1) };
 }

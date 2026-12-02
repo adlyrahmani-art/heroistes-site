@@ -5,6 +5,7 @@ import { flushSync } from "react-dom";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import CaseTags from "@/components/case/CaseTags";
 import { caseHref, expertises, projects, type ExpertiseKey, type Project } from "@/content/cases/listing";
+import Dust from "./Dust";
 import styles from "./Listing.module.css";
 
 type Filter = ExpertiseKey | null;
@@ -35,6 +36,7 @@ export default function CaseListing() {
 
   return (
     <section id="projets" className={styles.list} data-case-dark data-reveal aria-label="Projets">
+      <Dust />
       <div className={styles.bar}>
         <p id="filter-label" className={styles.filterLabel}>
           Filtrer par expertise
@@ -81,9 +83,15 @@ export default function CaseListing() {
                 <span className={styles.figureText}>{p.figure.text}</span>
               </p>
               <CaseTags tags={p.tags} className={styles.tags} />
-              <a href={caseHref(p.slug)} className={styles.link}>
-                Découvrez <strong>le cas {p.name}</strong>
-              </a>
+              {p.soon ? (
+                <p className={styles.link}>
+                  Bientôt disponible <strong>le cas {p.name}</strong>
+                </p>
+              ) : (
+                <a href={caseHref(p.slug)} className={styles.link}>
+                  Découvrez <strong>le cas {p.name}</strong>
+                </a>
+              )}
             </article>
           );
         })}

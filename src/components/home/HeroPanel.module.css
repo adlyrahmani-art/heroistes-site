@@ -12,7 +12,7 @@
 .bg {
   position: absolute;
   inset: 0;
-  background: url("/images/hero-bg.jpg") right center / cover no-repeat;
+  background: url("/images/hero-arrivee.jpg") right center / cover no-repeat;
 }
 
 /* Photo WebGL réactive au survol, en fondu par-dessus le fond CSS une fois chargée */
@@ -148,6 +148,14 @@
     min-height: 100svh;
     height: auto;
   }
+  /* Photo sous le texte, fondue en haut : le visage du coureur n'est pas recouvert par le titre */
+  .bg,
+  .photo {
+    top: auto;
+    height: 56%;
+    -webkit-mask-image: linear-gradient(transparent, #000 22%);
+    mask-image: linear-gradient(transparent, #000 22%);
+  }
   /* Le texte démarre en haut ; le surtitre est posé juste au-dessus du grand titre */
   .content {
     min-height: 100svh;
@@ -177,8 +185,13 @@
   }
 }
 @media (max-width: 767px) {
-  .bg {
-    opacity: 0.7;
+  /* La photo commence au niveau des boutons, même sur un petit écran */
+  .hero {
+    min-height: max(100svh, 740px);
+  }
+  .bg,
+  .photo {
+    height: calc(100% - 395px);
   }
   .btns {
     flex-direction: column;

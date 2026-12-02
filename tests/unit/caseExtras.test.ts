@@ -4,12 +4,13 @@ import { expertises, getCaseExtras, getCaseNav, getStaticCase, projects, staticC
 
 const inPublic = (src: string) => existsSync(`public${src}`);
 
-test("projets voisins : ordre du listing, en boucle", () => {
-  const n = projects.length;
-  projects.forEach((p, i) => {
+test("projets voisins : ordre du listing, en boucle, sans les projets pas encore terminés", () => {
+  const ready = projects.filter((p) => !p.soon);
+  const n = ready.length;
+  ready.forEach((p, i) => {
     const nav = getCaseNav(p.slug)!;
-    expect(nav.next.href).toBe(`/cas-clients/${projects[(i + 1) % n].slug}`);
-    expect(nav.prev.href).toBe(`/cas-clients/${projects[(i + n - 1) % n].slug}`);
+    expect(nav.next.href).toBe(`/cas-clients/${ready[(i + 1) % n].slug}`);
+    expect(nav.prev.href).toBe(`/cas-clients/${ready[(i + n - 1) % n].slug}`);
     expect(inPublic(nav.next.image)).toBe(true);
   });
   expect(getCaseNav("inconnu")).toBeUndefined();

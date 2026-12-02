@@ -8,16 +8,16 @@ import styles from "./HeroPanel.module.css";
 
 const delay = (i: number) => ({ "--i": i }) as CSSProperties;
 
-// Photo de fond statique (maquette « Section1 -Header - Piste 1 Le héros dans la foule ») : prime sur l'image Sanity.
-const photo = "/images/hero-bg.jpg";
+// Photo de fond statique (maquette « Section1 -Header - Piste 3 La ligne d'arrivée ») : prime sur l'image Sanity.
+const photo = "/images/hero-arrivee.jpg";
 
-/** Lame 01 · Hero (maquette « Section1 -Header - Piste 1 Le héros dans la foule »). */
+/** Lame 01 · Hero (maquette « Section1 -Header - Piste 3 La ligne d'arrivée »). */
 export default function HeroPanel({ hero }: { hero: HeroData }) {
 
   return (
     <section className={styles.hero} data-panel data-tone="dark" aria-labelledby="hero-title">
       <div className={styles.bg} aria-hidden="true" />
-      <HeroImage src={photo} maskSrc="/images/hero-mask.png" className={styles.photo} />
+      <HeroImage src={photo} maskSrc="/images/hero-arrivee-mask.png" className={styles.photo} />
       <Constellation className={styles.constellation} />
       <div className="fx-grain" aria-hidden="true" />
 

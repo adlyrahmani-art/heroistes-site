@@ -53,8 +53,9 @@
 .ln {
   display: block;
   overflow: hidden;
-  padding: 0.1em 0;
-  margin: -0.1em 0;
+  /* marge intérieure compensée : l'interlettrage négatif fait dépasser la dernière lettre (le S de « CAS ») */
+  padding: 0.1em;
+  margin: -0.1em;
 }
 .ln > span {
   display: inline-block;
@@ -171,7 +172,21 @@
 /* ---------- Filtre ---------- */
 .list {
   padding: calc(88 * var(--u)) calc(120 * var(--u)) calc(160 * var(--u));
-  background: #0f0f0f url("/images/cases/listing-bg.webp") top center / 100% auto no-repeat;
+  background: #0f0f0f;
+  isolation: isolate;
+}
+/* Poussière animée (Dust.tsx) : toile de la taille de l'écran, collée pendant le défilement, sans place dans le flux */
+.dust {
+  position: sticky;
+  z-index: -1;
+  top: 0;
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  margin: calc(-88 * var(--u)) calc(-120 * var(--u)) calc(88 * var(--u) - 100vh);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1s var(--ease-reveal);
 }
 .bar {
   display: grid;
@@ -290,7 +305,7 @@
   object-fit: cover;
   transition: filter var(--dur-l) var(--ease-reveal);
 }
-.card:hover .photo img {
+.card:has(a):hover .photo img {
   filter: brightness(1.18);
 }
 .sector {
@@ -392,12 +407,12 @@
   transition: color var(--dur-m);
 }
 /* Toute la carte est cliquable */
-.link::after {
+a.link::after {
   content: "";
   position: absolute;
   inset: 0;
 }
-.card:hover .link strong {
+.card:hover a.link strong {
   color: var(--turquoise);
 }
 .link:focus-visible {
@@ -491,7 +506,9 @@
 
   .list {
     padding: 48px var(--gut) var(--section-y);
-    background-size: auto 1800px;
+  }
+  .dust {
+    margin: -48px calc(-1 * var(--gut)) calc(48px - 100vh);
   }
   .bar {
     grid-template-columns: 1fr;

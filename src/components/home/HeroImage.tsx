@@ -5,8 +5,8 @@ import * as THREE from "three";
 
 // Effet au survol inspiré de philos.site : autour du curseur, la photo s'éclaire,
 // des ondes concentriques la déforment et les canaux RVB se décalent ; grain animé partout.
-// « La foule qui file » : avec un masque (blanc = l'héroïne), la foule autour glisse et s'étire
-// vers la droite en continu, l'héroïne reste nette.
+// « La foule qui file » : avec un masque (blanc = zones fixes : coureur, ruban, décor), le public glisse et s'étire
+// vers la droite en continu, le coureur reste net.
 
 const vertexShader = /* glsl */ `
   varying vec2 vUv;
@@ -75,7 +75,7 @@ const fragmentShader = /* glsl */ `
     float shift = 0.008 * zone;
     vec3 tex;
 
-    // Foule : bande des passants (hors ciel, sol et zone noire de gauche), sauf l'héroïne
+    // Foule : bande du public (hors ciel, sol et zone noire de gauche), sauf les zones fixes du masque
     float band = smoothstep(0.14, 0.3, cuv.y) * smoothstep(0.82, 0.68, cuv.y) * smoothstep(0.28, 0.48, cuv.x);
     float flow = uFlow * band * (1.0 - texture2D(uMask, cuv).r);
     if (flow > 0.001) {
@@ -162,13 +162,13 @@ export default function HeroImage({ src, maskSrc, className }: { src: string; ma
     }
 
     const resize = () => {
-      const { width, height } = host.getBoundingClientRect();
+      const { width, height } = canvas.getBoundingClientRect();
       renderer.setSize(width, height, false);
       uniforms.uPlaneRes.value.set(width, height);
     };
     resize();
     const ro = new ResizeObserver(resize);
-    ro.observe(host);
+    ro.observe(canvas);
 
     // Souris (repère UV : origine en bas à gauche), lissée dans la boucle
     const target = new THREE.Vector2(0.75, 0.5);
@@ -176,7 +176,7 @@ export default function HeroImage({ src, maskSrc, className }: { src: string; ma
     let speed = 0;
     let last = { x: 0, y: 0 };
     const onMove = (e: PointerEvent) => {
-      const r = host.getBoundingClientRect();
+      const r = canvas.getBoundingClientRect();
       target.set((e.clientX - r.left) / r.width, 1 - (e.clientY - r.top) / r.height);
       speed += Math.hypot(e.clientX - last.x, e.clientY - last.y) / r.width;
       last = { x: e.clientX, y: e.clientY };

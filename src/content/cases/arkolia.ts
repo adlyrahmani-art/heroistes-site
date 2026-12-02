@@ -63,7 +63,7 @@ export const arkolia: StaticCase = {
           image: { src: img("industrie"), alt: "Page dédiée à l’industrie et au tertiaire", w: 630, h: 345 },
           title: ["Industrie et tertiaire : adresser les", "besoins des entreprises"],
           text: "Ce parcours s’adresse aux entreprises industrielles et tertiaires qui envisagent un projet photovoltaïque. Il permet de contextualiser la proposition d’Arkolia et d’engager un échange autour de leurs besoins.",
-          link: { label: "Découvrir le parcours industrie et tertiaire" },
+          link: { label: "Découvrir le parcours industrie et tertiaire", href: "https://www.arkolia.pro/" },
         },
         {
           type: "row",
@@ -73,7 +73,7 @@ export const arkolia: StaticCase = {
           image: { src: img("agrivoltaisme"), alt: "Page dédiée à l’agrivoltaïsme", w: 670, h: 354 },
           title: ["Agrivoltaïsme : inscrire le projet", "dans son contexte agricole"],
           text: "Une page spécifique permet d’adresser les acteurs agricoles concernés par l’agrivoltaïsme et de leur proposer un point d’entrée adapté à leur activité.",
-          link: { label: "Découvrir le parcours agrivoltaïsme" },
+          link: { label: "Découvrir le parcours agrivoltaïsme", href: "https://www.arkolia.pro/agrivoltaisme/" },
         },
         {
           type: "row",
@@ -83,7 +83,7 @@ export const arkolia: StaticCase = {
           image: { src: img("autoconsommation"), alt: "Tableau de pilotage du parcours autoconsommation collective", w: 630, h: 345 },
           title: ["Autoconsommation collective :", "accompagner les projets locaux"],
           text: "Ce parcours est consacré à l’autoconsommation collective, notamment pour les collectivités locales. Il facilite l’expression d’un besoin et l’ouverture d’une discussion avec Arkolia.",
-          link: { label: "Découvrir le parcours autoconsommation collective" },
+          link: { label: "Découvrir le parcours autoconsommation collective", href: "https://www.arkolia.pro/autoconsommation-collective/" },
         },
         {
           type: "row",
@@ -93,7 +93,7 @@ export const arkolia: StaticCase = {
           image: { src: img("terrains"), alt: "Tableau de suivi des campagnes du parcours terrains délaissés", w: 670, h: 345 },
           title: ["Terrains délaissés : identifier les", "opportunités foncières"],
           text: "Cette page s’adresse aux propriétaires de terrains inutilisés et de friches industrielles. Elle ouvre un parcours de prise de contact pour étudier le potentiel du foncier, sous réserve de la faisabilité du projet.",
-          link: { label: "Découvrir le parcours terrains délaissés" },
+          link: { label: "Découvrir le parcours terrains délaissés", href: "https://www.arkolia.pro/terrain-delaisse/" },
         },
       ],
     },
