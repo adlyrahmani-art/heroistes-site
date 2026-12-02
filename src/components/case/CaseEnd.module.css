@@ -124,7 +124,7 @@
 .statText {
   max-width: max(200px, calc(240 * var(--u)));
   /* chiffres plus petits : le texte descend un peu moins que le pied des chiffres (maquette Carpigiani) */
-  margin-top: calc((15 + (128 - var(--stat)) * 0.1) * var(--u));
+  margin-top: calc((15 + (128 - var(--stat)) * 0.1 + var(--r-shift, 0)) * var(--u));
   font-size: var(--text);
   line-height: 1.5;
   white-space: pre-line;
@@ -168,6 +168,77 @@
   margin-top: calc(69 * var(--u));
 }
 
+/* Mise en place libre (maquettes Beauchamp, AIR DDM, Arkolia…) : hauteurs comptées depuis le haut de la section */
+.placed {
+  --r-size: 128;
+  --r-line: 151;
+  --r-left: 926;
+  --r-c1: 320;
+  --r-c2: 291;
+  --r-sum: 0;
+}
+@media (min-width: 1025px) {
+  .placed .resultsInner {
+    display: block;
+    height: calc(var(--r-h) * var(--u));
+    padding: 0;
+  }
+  .placed .resultsHead {
+    padding-top: calc(var(--r-title) * var(--u));
+  }
+  .placed .resultsTitle {
+    font-size: calc(var(--r-size) * var(--u));
+    line-height: calc(var(--r-line) / var(--r-size));
+  }
+  .placed .resultsBar {
+    position: absolute;
+    top: calc(var(--r-bar) * var(--u));
+    margin: 0;
+  }
+  .placed .resultsSide {
+    position: absolute;
+    inset: calc(var(--r-side) * var(--u)) 0 auto calc(var(--r-left) * var(--u));
+    padding: 0;
+  }
+  .placed .stats {
+    grid-template-columns: calc(var(--r-c1) * var(--u)) calc(var(--r-c2) * var(--u)) auto;
+    min-height: 0;
+    margin: 0;
+  }
+  .placed .statText {
+    max-width: none;
+  }
+  .placed .summary {
+    position: absolute;
+    top: calc((var(--r-sum) - var(--r-side)) * var(--u));
+    margin: 0;
+    white-space: pre-line;
+  }
+}
+/* Phrase à la place des chiffres */
+.statement {
+  color: var(--turquoise);
+  font-size: max(26px, calc(36 * var(--u)));
+  font-weight: 900;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+/* « 1 lead / sur 2 » */
+.numLabel {
+  text-transform: uppercase;
+}
+.numLabel span {
+  display: block;
+  font-size: calc(34 / 94 * 1em);
+  line-height: 1.2;
+}
+.plusAlone {
+  width: 0.34em;
+  height: 0.34em;
+  margin: 0;
+  vertical-align: 0.19em;
+}
+
 /* ---------- Appel final ---------- */
 .ctaTop {
   position: relative;
@@ -209,6 +280,7 @@
 }
 .ctaSubtitle > span {
   display: block;
+  min-height: 1.5em;
 }
 .ctaBar {
   position: relative;
@@ -224,15 +296,18 @@
   font-size: var(--text);
   line-height: 1.5;
 }
-/* Sans barre ni texte (maquettes Carpigiani, Beauchamp) : sous-titre plus bas, bouton plus large */
+/* Sans barre ni texte (tous sauf Pranéo) : sous-titre plus bas, bouton plus large et calé en bas
+   (655 de haut quel que soit le nombre de lignes) */
 .ctaShort {
+  min-height: calc(655 * var(--u));
+  padding-top: calc(var(--cta-top, 183.5) * var(--u));
   padding-bottom: calc(107 * var(--u));
 }
 .ctaShort .ctaSubtitle {
-  margin-top: calc(51.5 * var(--u));
+  margin-top: calc(var(--cta-gap, 51.5) * var(--u));
 }
 .ctaShort .ctaButton {
-  margin-top: calc(66 * var(--u));
+  margin-top: auto;
   padding-inline: max(16px, calc(22.5 * var(--u)));
 }
 .ctaButton {
@@ -378,8 +453,21 @@
   .resultsTitle {
     font-size: clamp(48px, 13vw, 96px);
   }
+  /* Titres longs (Arkolia, Isotac…) : plus petits, les lignes s'enchaînent */
+  .longTitle .resultsTitle {
+    display: block;
+    font-size: clamp(34px, 9.6vw, 68px);
+    line-height: 1.1;
+    white-space: normal;
+  }
   .resultsSub {
     font-size: clamp(22px, 6vw, 40px);
+    white-space: normal;
+  }
+  .numEmpty {
+    display: none;
+  }
+  .numLabel {
     white-space: normal;
   }
   .resultsInline .resultsSide {
@@ -432,6 +520,7 @@
 
   .ctaTop,
   .ctaShort {
+    min-height: 0;
     padding: var(--section-y) var(--gut);
   }
   .ctaShort .ctaSubtitle {

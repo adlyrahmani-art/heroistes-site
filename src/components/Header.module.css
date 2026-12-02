@@ -157,6 +157,12 @@
   opacity: 1;
 }
 
+/* Page affichée : entrée turquoise sur fond sombre, sans filet (maquette « Cas clients — Listing ») */
+:global(body:not([data-tone="light"])) .topLink[aria-current="page"] {
+  color: var(--turquoise);
+  border-left-color: transparent;
+}
+
 /* ---------- Méga-menu (ordinateur) ----------
    Panneau sombre qui se déroule depuis le haut ; le contenu monte en cascade (--k) */
 .mega {

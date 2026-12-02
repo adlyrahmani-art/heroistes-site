@@ -17,8 +17,9 @@ const FALLBACK_RATIO = 663 / 476;
 export default function CaseChapter({ chapter, doc, layout }: { chapter: ChapterData; doc: CaseDoc; layout?: ChapterLayout }) {
   const key = clean(chapter._key);
   const dims = chapter.image?.asset?.metadata?.dimensions;
-  const ratio = dims?.width && dims?.height ? dims.width / dims.height : FALLBACK_RATIO;
-  const src = imageUrl(chapter.image, Math.round(2 * IMG_H * ratio), 2 * IMG_H);
+  const local = layout?.image;
+  const ratio = local ? local.w / local.h : dims?.width && dims?.height ? dims.width / dims.height : FALLBACK_RATIO;
+  const src = local?.src ?? imageUrl(chapter.image, Math.round(2 * IMG_H * ratio), 2 * IMG_H);
   const left = !!src && clean(chapter.imageSide) === "left";
   const untitled = !chapter.blocks?.[0]?.title?.length;
   const hasTitle = !!chapter.title?.length;
@@ -61,9 +62,9 @@ export default function CaseChapter({ chapter, doc, layout }: { chapter: Chapter
                   ))}
                 </h3>
               )}
-              {b.text && (
+              {(layout?.blockTexts?.[i] ?? b.text) && (
                 <p className={styles.text}>
-                  <RichText text={b.text} />
+                  <RichText text={layout?.blockTexts?.[i] ?? b.text!} />
                 </p>
               )}
             </div>
@@ -77,7 +78,7 @@ export default function CaseChapter({ chapter, doc, layout }: { chapter: Chapter
             data-sanity={editAttr(doc, `chapters[_key=="${key}"].image`)}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={src} alt={clean(chapter.image?.alt) ?? ""} loading="lazy" />
+            <img src={src} alt={local?.alt ?? clean(chapter.image?.alt) ?? ""} loading="lazy" />
           </figure>
         )}
       </div>

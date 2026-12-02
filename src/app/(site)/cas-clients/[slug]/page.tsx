@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import SiteHeader from "@/components/SiteHeader";
@@ -10,7 +11,9 @@ import CaseChallenge from "@/components/case/CaseChallenge";
 import CaseChapter from "@/components/case/CaseChapter";
 import CaseResults from "@/components/case/CaseResults";
 import CaseCta from "@/components/case/CaseCta";
-import { getCaseExtras } from "@/content/cases";
+import CaseSections from "@/components/case/CaseSections";
+import { heroFromSanity, introFromSanity } from "@/components/case/fromSanity";
+import { getCaseExtras, getCaseNav, getProject, getStaticCase, staticCaseSlugs, type StaticCase } from "@/content/cases";
 import styles from "@/components/case/Case.module.css";
 import { client } from "@/sanity/lib/client";
 import { clean } from "@/sanity/lib/clean";
@@ -25,9 +28,8 @@ import type {
 
 export async function generateStaticParams() {
   const slugs: CASE_SLUGS_QUERY_RESULT = await client.fetch(CASE_SLUGS_QUERY);
-  const params = slugs.flatMap((s) => (s.slug ? [{ slug: s.slug }] : []));
-  // Cache Components refuse un tableau vide ; le repli mène à notFound().
-  return params.length ? params : [{ slug: "_placeholder" }];
+  const all = new Set([...staticCaseSlugs, ...slugs.flatMap((s) => (s.slug ? [s.slug] : []))]);
+  return [...all].map((slug) => ({ slug }));
 }
 
 async function getCase(slug: string) {
@@ -43,7 +45,19 @@ async function getLead() {
 }
 
 export async function generateMetadata({ params }: PageProps<"/cas-clients/[slug]">): Promise<Metadata> {
-  const c = await getCase((await params).slug);
+  const { slug } = await params;
+  const local = getStaticCase(slug);
+  if (local) {
+    const { title, description } = local.seo;
+    const images = [{ url: `/images/cases/card-${slug}.jpg`, width: 780, height: 500, alt: local.name }];
+    return {
+      title,
+      description,
+      openGraph: { title, description, type: "article", images },
+      twitter: { card: "summary_large_image", title, description, images },
+    };
+  }
+  const c = await getCase(slug);
   if (!c) return {};
   const title = clean(c.seo?.title) || clean(c.title) || clean(c.clientName) || "Cas client";
   const description = clean(c.seo?.description) || clean(c.question) || undefined;
@@ -73,6 +87,9 @@ export const instant = false;
  */
 export default async function CaseStudyPage({ params }: PageProps<"/cas-clients/[slug]">) {
   const { slug } = await params;
+  const local = getStaticCase(slug);
+  if (local) return <StaticCasePage slug={slug} c={local} lead={await getLead()} />;
+
   const [c, lead] = await Promise.all([getCase(slug), getLead()]);
   if (!c) notFound();
 
@@ -80,19 +97,26 @@ export default async function CaseStudyPage({ params }: PageProps<"/cas-clients/
   const chapters = c.chapters ?? [];
   const hasDetail = !!(c.detailIntro || c.challenge || chapters.length);
   // Sections de fin (contenu statique provisoire, futur Sanity) : rendues seulement si le slug en a
-  const extras = getCaseExtras(clean(c.slug) || slug);
+  const key = clean(c.slug) || slug;
+  const extras = getCaseExtras(key);
+  const nav = getCaseNav(key);
 
   return (
     <>
       <SiteHeader anchorBase="/" />
       <main>
         <CaseEffects />
-        <CaseHero c={c} doc={doc} hideHighlights={!!extras.results} />
+        <CaseHero hero={heroFromSanity(c, doc)} tags={getProject(key)?.tags} tagsGap={extras.tagsGap} />
         {extras.results && <CaseResults results={extras.results} />}
-        <div className={styles.light} data-reveal data-case-light>
+        <div
+          className={styles.light}
+          style={{ ...(extras.endGap && { "--end-gap": extras.endGap }) } as CSSProperties}
+          data-reveal
+          data-case-light
+        >
           <span className={styles.axis} aria-hidden="true" />
-          {c.detailIntro && <CaseIntro intro={c.detailIntro} doc={doc} />}
-          {c.challenge && <CaseChallenge challenge={c.challenge} />}
+          {c.detailIntro && <CaseIntro intro={introFromSanity(c.detailIntro, doc)} />}
+          {c.challenge && <CaseChallenge challenge={{ ...c.challenge, ...extras.challenge }} />}
           {chapters.map((ch, i) => (
             <CaseChapter key={clean(ch._key)} chapter={ch} doc={doc} layout={extras.chapters?.[i]} />
           ))}
@@ -102,9 +126,41 @@ export default async function CaseStudyPage({ params }: PageProps<"/cas-clients/
             </div>
           )}
         </div>
-        {(extras.cta || extras.nav) && <CaseCta cta={extras.cta} nav={extras.nav} />}
+        {(extras.cta || nav) && <CaseCta cta={extras.cta} nav={nav} />}
       </main>
       <SiteFooter lead={lead} staticTone="light" flat hideTitle={!!extras.cta} />
+    </>
+  );
+}
+
+/** Même mise en page pour un cas rédigé dans le code (pas encore dans Sanity). */
+function StaticCasePage({ slug, c, lead }: { slug: string; c: StaticCase; lead: string[] }) {
+  const { background, logo, subtitle, intro, ...layout } = c.hero;
+  return (
+    <>
+      <SiteHeader anchorBase="/" />
+      <main>
+        <CaseEffects />
+        <CaseHero
+          hero={{ name: c.name, subtitle, intro, background: { src: background, alt: "" }, logo, layout }}
+          tags={getProject(slug)?.tags}
+          tagsGap={c.tagsGap}
+        />
+        {c.results && <CaseResults results={c.results} />}
+        <div
+          className={styles.light}
+          style={{ ...(c.endGap && { "--end-gap": c.endGap }) } as CSSProperties}
+          data-reveal
+          data-case-light
+        >
+          <span className={styles.axis} aria-hidden="true" />
+          <CaseIntro intro={c.intro} />
+          <CaseChallenge challenge={c.challenge} />
+          <CaseSections sections={c.sections} />
+        </div>
+        <CaseCta cta={c.cta} nav={getCaseNav(slug)} />
+      </main>
+      <SiteFooter lead={lead} staticTone="light" flat hideTitle={!!c.cta} />
     </>
   );
 }

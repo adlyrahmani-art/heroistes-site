@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LogoMark } from "./Logo";
 import { useLenis } from "./SmoothScroll";
-import { navigation, type NavItem, type NavLabels } from "@/content/navigation";
+import { navigation, type NavItem, type NavKey, type NavLabels } from "@/content/navigation";
 import { clean } from "@/sanity/lib/clean";
 import styles from "./Header.module.css";
 
@@ -35,7 +35,10 @@ export default function Header({
   navLabels,
   cta,
   anchorBase = "",
+  current,
 }: {
+  /** Entrée correspondant à la page affichée. */
+  current?: NavKey;
   /** Préfixe des liens `#ancre` : « / » hors de l'accueil, pour y revenir. */
   anchorBase?: string;
   navLabels?: NavLabels | null;
@@ -128,6 +131,7 @@ export default function Header({
                   <a
                     href={item.href ? to(item.href) : undefined}
                     aria-disabled={item.href ? undefined : true}
+                    aria-current={item.key === current ? "page" : undefined}
                     className={`${styles.topLink} ${isOpen ? styles.current : ""}`}
                     onClick={navigate}
                   >
@@ -192,6 +196,7 @@ export default function Header({
                   <a
                     href={item.href ? to(item.href) : undefined}
                     aria-disabled={item.href ? undefined : true}
+                    aria-current={item.key === current ? "page" : undefined}
                     className={styles.mobileLink}
                     onClick={navigate}
                   >

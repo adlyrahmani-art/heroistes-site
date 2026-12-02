@@ -4,10 +4,27 @@ import type { CaseExtras } from "./types";
 export const carpigiani: CaseExtras = {
   // Espacements des chapitres calés sur la maquette « Cas 2 _ Carpigiani détails » (px à 1920)
   chapters: [
-    { gap: 54, colsGap: 83, imageGap: 10, blockGap: 58 },
-    { gap: 92, colsGap: 83, blockGap: 49, blockWidths: [610, 565] },
+    { gap: 130, colsGap: 79, imageGap: 10, blockGap: 58 },
+    {
+      gap: 92,
+      colsGap: 83,
+      blockGap: 49,
+      blockWidths: [610, 565],
+      image: {
+        src: "/images/cases/carpigiani-hub.jpg",
+        alt: "Le hub des offres Carpigiani sur ordinateur, tablette et téléphone",
+        w: 663,
+        h: 476,
+      },
+    },
     { gap: 130, colsGap: 35 },
   ],
+  tagsGap: 71,
+  endGap: 143,
+  challenge: {
+    width: 675,
+    text: "Le lancement de saison constitue un moment stratégique pour présenter les machines, valoriser les promotions et faire émerger des projets d’achat.\nLa mission d’Héroïstes : construire un dispositif capable d’attirer les professionnels ciblés, de les orienter vers les équipements adaptés et de maintenir le contact jusqu’à la vente.\n\nNous avons articulé la campagne autour d’un parcours complet : **capter l’attention, faciliter le choix et accompagner la décision.**",
+  },
   results: {
     title: ["Les", "résultats"],
     subtitle: "Après six mois de campagne",
@@ -33,9 +50,5 @@ export const carpigiani: CaseExtras = {
     ],
     button: { label: "Parlons de vos objectifs d’acquisition", href: "#contact" },
     background: "/images/cases/case-cta-bg.jpg",
-  },
-  nav: {
-    prev: { label: "Projet précédent", name: "Pranéo", href: "/cas-clients/praneo", image: "/images/cases/praneo.png" },
-    next: { label: "Projet suivant", name: "Beauchamp", href: "/cas-clients/beauchamp", image: "/images/cases/beauchamp.png" },
   },
 };

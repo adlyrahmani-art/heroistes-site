@@ -1,0 +1,29 @@
+/* Pastilles : 29 px de haut à 1920, point turquoise, fond translucide */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: max(6px, calc(8 * var(--u)));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tags li {
+  display: flex;
+  align-items: center;
+  gap: max(6px, calc(8 * var(--u)));
+  padding: 0 max(11px, calc(14 * var(--u))) 0 max(10px, calc(12 * var(--u)));
+  height: max(26px, calc(29 * var(--u)));
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--blanc);
+  font-size: max(12px, calc(13 * var(--u)));
+  line-height: 1;
+  white-space: nowrap;
+}
+.tags li::before {
+  content: "";
+  width: max(5px, calc(6 * var(--u)));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--turquoise);
+}

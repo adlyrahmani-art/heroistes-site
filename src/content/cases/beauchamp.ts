@@ -8,13 +8,20 @@ export const beauchamp: CaseExtras = {
     { gap: 110, blockGap: 47 },
     { gap: 172, colsGap: 88 },
   ],
+  tagsGap: 95,
+  endGap: 150,
   results: {
     title: ["Les", "résultats"],
-    stats: [{ value: 70, suffix: "+", text: "**leads**\npar mois" }],
+    stats: [
+      { value: 70, suffix: "+", text: "**leads**\npar mois" },
+      { value: 52, text: "**réunions**\nde pilotage" },
+      { value: 12, text: "**campagnes différentes**\nmatières / solutions / métiers" },
+    ],
     statSize: 94,
     barWidth: 721,
-    summary: "Des campagnes ciblées par matière et par solution ·\nUn accompagnement digital toute l’année",
+    summary: "Accompagnement transverse et annuel",
     background: "/images/cases/case-results-bg.jpg",
+    place: { height: 597, title: 101, bar: 424, side: 138, textShift: -16, left: 994, cols: [296, 247], summary: 383 },
   },
   cta: {
     title: [
@@ -27,10 +34,5 @@ export const beauchamp: CaseExtras = {
     ],
     button: { label: "Parlons de vos objectifs d’acquisition", href: "#contact" },
     background: "/images/cases/case-cta-bg.jpg",
-  },
-  nav: {
-    prev: { label: "Projet précédent", name: "Carpigiani", href: "/cas-clients/carpigiani", image: "/images/cases/carpigiani.png" },
-    // Minos n'a pas encore de page détail : le lien mène à une 404 tant qu'elle n'existe pas.
-    next: { label: "Projet suivant", name: "Minos", href: "/cas-clients/minos", image: "/images/cases/minos.png" },
   },
 };

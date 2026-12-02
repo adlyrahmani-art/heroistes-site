@@ -3,7 +3,7 @@
 import { useEffect, useRef, type MouseEvent } from "react";
 import RichText from "@/components/RichText";
 import { useLenis } from "@/components/SmoothScroll";
-import type { CaseCta as Cta, CaseExtras } from "@/content/cases";
+import type { CaseCta as Cta, CaseNavItem } from "@/content/cases";
 import styles from "./CaseEnd.module.css";
 
 /**
@@ -14,7 +14,7 @@ import styles from "./CaseEnd.module.css";
  * Projets voisins : au survol (ou focus clavier) le portrait apparaît derrière le nom et le fond
  * fonce légèrement (effet des projets liés de m-n.fr, CSS seul).
  */
-export default function CaseCta({ cta, nav }: { cta?: Cta; nav?: CaseExtras["nav"] }) {
+export default function CaseCta({ cta, nav }: { cta?: Cta; nav?: { prev: CaseNavItem; next: CaseNavItem } }) {
   const ref = useRef<HTMLDivElement>(null);
   const lenisRef = useLenis();
 
@@ -50,7 +50,7 @@ export default function CaseCta({ cta, nav }: { cta?: Cta; nav?: CaseExtras["nav
     history.replaceState(null, "", href);
   };
 
-  const items = [nav?.prev, nav?.next].filter((n) => !!n);
+  const items = nav ? [nav.prev, nav.next] : [];
 
   return (
     <section className={styles.cta} data-case-dark aria-labelledby={cta ? "cta-title" : undefined} aria-label={cta ? undefined : "Autres projets"}>
@@ -58,7 +58,13 @@ export default function CaseCta({ cta, nav }: { cta?: Cta; nav?: CaseExtras["nav
         <div
           ref={ref}
           className={`${styles.ctaTop} ${!cta.bar && !cta.text ? styles.ctaShort : ""} ${cta.background ? styles.hasBg : ""}`}
-          style={cta.background ? { backgroundImage: `url(${cta.background})` } : undefined}
+          style={
+            {
+              ...(cta.background && { backgroundImage: `url(${cta.background})` }),
+              ...(cta.titleTop && { "--cta-top": cta.titleTop }),
+              ...(cta.subtitleGap && { "--cta-gap": cta.subtitleGap }),
+            } as React.CSSProperties
+          }
         >
           <h2 id="cta-title" className={styles.ctaTitle}>
             {cta.title.map((line, i) => (

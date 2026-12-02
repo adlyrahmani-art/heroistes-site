@@ -1,0 +1,322 @@
+/* Chapitres des cas rédigés dans le code. Cotes : maquettes « détails » (1920 de large), 1 px = var(--u) */
+.part {
+  margin-top: calc(var(--gap) * var(--u));
+}
+.small {
+  font-size: calc(64 / 96 * 1em);
+  line-height: calc(99 / 64);
+}
+.heading > span {
+  white-space: nowrap;
+}
+
+.textPart {
+  max-width: max(320px, calc(var(--w, 9999) * var(--u)));
+}
+.center {
+  text-align: center;
+}
+.bullets {
+  margin: 0;
+  padding: 0 0 0 calc(24 * var(--u));
+  list-style: disc;
+  white-space: normal;
+}
+.bullets li::marker {
+  font-size: 0.75em;
+}
+
+/* Blocs sur deux colonnes */
+.grid {
+  display: grid;
+  grid-template-columns: calc(var(--x) * var(--u)) auto;
+  justify-content: start;
+  row-gap: calc(var(--row-gap) * var(--u));
+}
+.grid > div {
+  width: calc(var(--w) * var(--u));
+}
+.grid h3 + p {
+  margin-top: calc(var(--text-gap, 28) * var(--u));
+}
+
+/* Rangée : image d'un côté, texte centré en hauteur de l'autre */
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.rowLeft {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+.rowText {
+  width: calc(var(--w, 590) * var(--u));
+}
+.rowText h3 + p {
+  margin-top: calc(28 * var(--u));
+}
+.rowImage {
+  flex: none;
+  width: calc(var(--w) * var(--u));
+  margin: 0;
+  aspect-ratio: var(--w) / var(--h);
+  overflow: hidden;
+}
+.wide {
+  margin: 0;
+  aspect-ratio: var(--w) / var(--h);
+  overflow: hidden;
+}
+.rowImage img,
+.wide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.more {
+  display: inline-block;
+  margin-top: calc(34 * var(--u));
+  font-size: max(12px, calc(12 * var(--u)));
+  font-weight: 900;
+  line-height: 1.5;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+a.more {
+  transition: color var(--dur-m);
+}
+a.more:hover {
+  color: var(--acier);
+}
+a.more:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+.wideLink .more {
+  margin-top: calc(47 * var(--u));
+}
+
+/* ---------- Cycle d'amélioration : quatre étapes autour d'un cercle ---------- */
+.cycle {
+  position: relative;
+  width: calc(340 * var(--u));
+  height: calc(340 * var(--u));
+  margin: calc(84 * var(--u)) auto;
+  /* centré sur le trait de la page, pas sur la colonne de contenu (bords 290 et 305) */
+  left: calc(7.5 * var(--u));
+}
+.arrows {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cycleCenter {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: transparent;
+}
+.cycleTitle {
+  font-family: var(--font-display);
+  font-size: calc(30 * var(--u));
+  line-height: 1;
+  background: var(--fond-clair);
+  padding: calc(6 * var(--u)) 0;
+}
+.cycleTitle span {
+  display: block;
+}
+.note {
+  font-size: max(10px, calc(11 * var(--u)));
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--acier);
+}
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.step {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: calc(18 * var(--u));
+}
+.num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(56 * var(--u));
+  height: calc(56 * var(--u));
+  background: var(--turquoise);
+  color: var(--encre);
+  font-size: calc(16 * var(--u));
+  font-weight: 900;
+}
+.label {
+  display: flex;
+  flex-direction: column;
+  gap: calc(5 * var(--u));
+  white-space: nowrap;
+}
+.label strong {
+  font-size: calc(20 * var(--u));
+  font-weight: 900;
+  line-height: 1.2;
+}
+/* 01 en haut, 02 à droite, 03 en bas, 04 à gauche : le carré est centré sur le cercle */
+.step:nth-child(1) {
+  left: 50%;
+  bottom: calc(100% - 28 * var(--u));
+  flex-direction: column-reverse;
+  translate: -50%;
+  text-align: center;
+  gap: calc(13 * var(--u));
+}
+.step:nth-child(2) {
+  top: 50%;
+  left: calc(100% - 28 * var(--u));
+  translate: 0 -50%;
+}
+.step:nth-child(3) {
+  left: 50%;
+  top: calc(100% - 28 * var(--u));
+  flex-direction: column;
+  translate: -50%;
+  text-align: center;
+  gap: calc(13 * var(--u));
+}
+.step:nth-child(4) {
+  top: 50%;
+  right: calc(100% - 28 * var(--u));
+  flex-direction: row-reverse;
+  translate: 0 -50%;
+  text-align: right;
+}
+
+/* ---------- Mobile et tablette portrait : une colonne, texte puis image ---------- */
+@media (max-width: 1024px) {
+  .part {
+    margin-top: min(calc(var(--gap) * 1px), 32px);
+  }
+  .part[data-part="row"] + [data-part="row"],
+  .part + [data-part="grid"],
+  .part + [data-part="cycle"] {
+    margin-top: 56px;
+  }
+  .heading > span {
+    white-space: normal;
+  }
+  .textPart,
+  .bullets {
+    max-width: 640px;
+  }
+  .center {
+    text-align: left;
+  }
+  .bullets {
+    padding-left: 20px;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+    row-gap: 40px;
+  }
+  .grid > div,
+  .rowText {
+    width: auto;
+    max-width: 640px;
+  }
+  .grid h3 + p,
+  .rowText h3 + p {
+    margin-top: 16px;
+  }
+  .row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 28px;
+    text-align: left;
+  }
+  .rowImage {
+    width: 100%;
+  }
+  .wide {
+    aspect-ratio: 3 / 2;
+  }
+  .more,
+  .wideLink .more {
+    margin-top: 20px;
+    font-size: 14px;
+  }
+
+  /* Cycle : liste verticale, flèches remplacées par un filet entre les carrés */
+  .cycle {
+    left: 0;
+    width: auto;
+    height: auto;
+    margin: 0;
+  }
+  .arrows {
+    display: none;
+  }
+  .cycleCenter {
+    position: static;
+    align-items: flex-start;
+    text-align: left;
+    margin-bottom: 24px;
+    gap: 6px;
+  }
+  .cycleTitle {
+    font-size: 28px;
+    line-height: 1;
+    padding: 0;
+  }
+  .cycleTitle span {
+    display: inline;
+  }
+  .step:nth-child(n) {
+    position: relative;
+    inset: auto;
+    flex-direction: row;
+    translate: none;
+    text-align: left;
+    gap: 16px;
+    padding-bottom: 24px;
+  }
+  .step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 23.5px;
+    top: 48px;
+    bottom: 0;
+    width: 1px;
+    background: currentColor;
+  }
+  .num {
+    width: 48px;
+    height: 48px;
+    font-size: 15px;
+  }
+  .label {
+    gap: 4px;
+    white-space: normal;
+  }
+  .label strong {
+    font-size: 17px;
+  }
+}

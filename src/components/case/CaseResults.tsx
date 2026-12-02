@@ -4,7 +4,7 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import RichText from "@/components/RichText";
-import type { CaseResults as Results } from "@/content/cases";
+import type { CaseResults as Results, CaseStat } from "@/content/cases";
 import styles from "./CaseEnd.module.css";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -73,17 +73,30 @@ export default function CaseResults({ results }: { results: Results }) {
     };
   }, []);
 
-  const inline = results.stats.length === 1;
+  const { place } = results;
+  const inline = results.stats.length === 1 && !place;
   const vars = {
     ...(results.statSize && { "--stat": results.statSize }),
     ...(results.barWidth && { "--bar": results.barWidth }),
     ...(results.background && { backgroundImage: `url(${results.background})` }),
+    ...(place && {
+      "--r-h": place.height,
+      "--r-title": place.title,
+      "--r-bar": place.bar,
+      "--r-side": place.side,
+      ...(place.titleSize && { "--r-size": place.titleSize }),
+      ...(place.titleLine && { "--r-line": place.titleLine }),
+      ...(place.left && { "--r-left": place.left }),
+      ...(place.cols && { "--r-c1": place.cols[0], "--r-c2": place.cols[1] }),
+      ...(place.textShift && { "--r-shift": place.textShift }),
+      ...(place.summary && { "--r-sum": place.summary }),
+    }),
   } as CSSProperties;
 
   return (
     <section
       ref={ref}
-      className={`${styles.results} ${inline ? styles.resultsInline : ""} ${results.background ? styles.hasBg : ""}`}
+      className={`${styles.results} ${inline ? styles.resultsInline : ""} ${place ? styles.placed : ""} ${place?.titleSize ? styles.longTitle : ""} ${results.background ? styles.hasBg : ""}`}
       style={vars}
       data-case-dark
       aria-labelledby="results-title"
@@ -108,31 +121,66 @@ export default function CaseResults({ results }: { results: Results }) {
         </div>
 
         <div className={styles.resultsSide}>
-          <ul className={styles.stats}>
-            {results.stats.map((s, i) => (
-              <li key={i} data-depth={0.22 + i * 0.08}>
-                <p className={styles.num}>
-                  <span className="visually-hidden">
-                    {s.value}
-                    {s.suffix === "%" ? "\u00a0%" : s.suffix}
-                  </span>
-                  <span aria-hidden="true">
-                    <span data-count={s.value}>{s.value}</span>
-                    {s.suffix === "+" && <span className={styles.plus} />}
-                    {s.suffix === "%" && "\u00a0%"}
-                  </span>
-                </p>
-                <p className={styles.statText}>
-                  <RichText text={s.text} />
-                </p>
-              </li>
-            ))}
-          </ul>
-          <p className={styles.summary} data-depth={0.5}>
-            {results.summary}
-          </p>
+          {results.statement && (
+            <p className={styles.statement} data-depth={0.26}>
+              {results.statement}
+            </p>
+          )}
+          {!!results.stats.length && (
+            <ul className={styles.stats}>
+              {results.stats.map((s, i) => (
+                <li key={i} data-depth={0.22 + i * 0.08}>
+                  <Figure stat={s} />
+                  <p className={styles.statText}>
+                    <RichText text={s.text} />
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+          {results.summary && (
+            <p className={styles.summary} data-depth={0.5}>
+              {results.summary}
+            </p>
+          )}
         </div>
       </div>
     </section>
+  );
+}
+
+/** Chiffre (compteur), chiffre en toutes lettres (« 1 lead / sur 2 »), signe seul, ou place vide (texte seul). */
+function Figure({ stat: s }: { stat: CaseStat }) {
+  if (s.label)
+    return (
+      <p className={`${styles.num} ${styles.numLabel}`}>
+        {s.label}
+        {s.labelLine2 && <span> {s.labelLine2}</span>}
+      </p>
+    );
+  if (s.value === undefined)
+    return (
+      <p className={`${styles.num} ${s.suffix ? "" : styles.numEmpty}`} aria-hidden="true">
+        {s.suffix === "+" && (
+          <span aria-hidden="true">
+            <span className={`${styles.plus} ${styles.plusAlone}`} />
+          </span>
+        )}
+      </p>
+    );
+  return (
+    <p className={styles.num}>
+      <span className="visually-hidden">
+        {s.prefix}
+        {s.value}
+        {s.suffix === "%" ? "\u00a0%" : s.suffix}
+      </span>
+      <span aria-hidden="true">
+        {s.prefix}
+        <span data-count={s.value}>{s.value}</span>
+        {s.suffix === "+" && <span className={styles.plus} />}
+        {s.suffix === "%" && "\u00a0%"}
+      </span>
+    </p>
   );
 }

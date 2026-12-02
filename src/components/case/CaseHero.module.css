@@ -39,7 +39,7 @@
 .col {
   position: relative;
   z-index: 2;
-  padding: calc(186 * var(--u)) var(--gut) 0 calc(50% + 29 * var(--u));
+  padding: calc(var(--top, 186) * var(--u)) var(--gut) 0 calc(50% + 29 * var(--u));
 }
 /* Logo, nom et sous-titre. Logo libre : bloc calé en bas (l'introduction garde sa place quelle que
    soit la hauteur du logo ou la seconde ligne du nom, comme sur les maquettes Carpigiani et Beauchamp) */
@@ -49,7 +49,7 @@
   align-items: flex-start;
 }
 .free .head {
-  min-height: calc(380 * var(--u));
+  min-height: calc(var(--head, 380) * var(--u));
   justify-content: flex-end;
 }
 .logo {
@@ -77,7 +77,7 @@
   overflow-wrap: anywhere;
 }
 .free .name {
-  margin-top: calc(45 * var(--u));
+  margin-top: calc(var(--logo-gap, 45) * var(--u));
 }
 /* Seconde ligne du nom, plus petite (« FRANCE ») */
 .nameLine2 {
@@ -104,14 +104,14 @@
   white-space: pre-line;
 }
 .free .subtitle {
-  margin-top: calc(31 * var(--u));
+  margin-top: calc(var(--sub-gap, 31) * var(--u));
 }
 .free .twoLines + .subtitle {
   margin-top: calc(31 * var(--u));
 }
 .free .intro {
-  max-width: max(320px, calc(610 * var(--u)));
-  margin-top: calc(57 * var(--u));
+  max-width: max(320px, calc(var(--intro-w, 610) * var(--u)));
+  margin-top: calc(var(--intro-gap, 57) * var(--u));
 }
 .intro strong {
   font-weight: 900;
@@ -128,6 +128,14 @@
 }
 .highlights li::before {
   content: "· ";
+}
+
+/* Pastilles d'expertises : 64 px avant le bas de l'en-tête */
+.tagged {
+  padding-bottom: calc(var(--bottom, 64) * var(--u));
+}
+.tags {
+  margin: calc(var(--tags-gap, 47) * var(--u)) 0 0 calc(5 * var(--u));
 }
 
 /* Mobile et tablette portrait : une colonne, trait central masqué */
@@ -164,6 +172,12 @@
   .intro,
   .highlights {
     padding-left: 0;
+  }
+  .tagged {
+    padding-bottom: var(--section-y);
+  }
+  .tags {
+    margin: 28px 0 0;
   }
   .intro,
   .free .intro {
