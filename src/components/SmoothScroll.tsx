@@ -22,8 +22,10 @@ function anchorY(target: HTMLElement) {
     const slides = ScrollTrigger.getAll().filter((st) => st.trigger === target && st.animation);
     if (slides.length) return Math.max(...slides.map((st) => st.end));
   }
-  const box = target.closest(".pin-spacer") ?? target;
-  return box.getBoundingClientRect().top + window.scrollY;
+  const spacer = target.closest(".pin-spacer");
+  const top = (spacer ?? target).getBoundingClientRect().top + window.scrollY;
+  // Lame d'une piste horizontale épinglée : la piste avance d'autant que la page défile
+  return spacer && target.hasAttribute("data-panel") ? top + target.offsetLeft : top;
 }
 
 /** Smooth scroll Lenis synchronisé avec le ticker GSAP / ScrollTrigger ; gère aussi tous les liens d'ancre du site. */

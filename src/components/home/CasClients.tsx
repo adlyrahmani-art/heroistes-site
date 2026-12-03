@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import LogoSmoke3D from "@/components/LogoSmoke3D";
 import RichText from "@/components/RichText";
 import { clean, editAttr } from "@/sanity/lib/clean";
 import { imageUrl } from "@/sanity/lib/image";
@@ -39,7 +40,14 @@ export default function CasClients({ casClients, doc }: { casClients: CasClients
             if (self.isActive) requestAnimationFrame(() => (document.body.dataset.tone = value));
           },
         });
-      tone(root.querySelector("[data-intro]")!, "light");
+      const intro = root.querySelector("[data-intro]")!;
+      tone(intro, "light");
+      // En remontant : la section précédente (« Vos besoins ») est sombre
+      ScrollTrigger.create({
+        trigger: intro,
+        start: "top 60px",
+        onLeaveBack: () => requestAnimationFrame(() => (document.body.dataset.tone = "dark")),
+      });
       tone(stack, "dark");
 
       if (reduce) return;
@@ -89,15 +97,19 @@ export default function CasClients({ casClients, doc }: { casClients: CasClients
   }, []);
 
   const cases = casClients.cases ?? [];
+  // « Modestement. » retiré du titre (encore présent dans Sanity)
+  const title = (casClients.title ?? []).filter((l) => !clean(l).startsWith("Modestement"));
   const introSrc = imageUrl(casClients.image, 1072, 642);
 
   return (
     <section ref={ref} id="cas-clients" className={styles.root} aria-labelledby="cas-title">
       {/* Intro claire */}
       <div className={styles.intro} data-intro>
+        {/* Symbole 3D en particules floues, qui se disperse puis se reconstruit */}
+        <LogoSmoke3D className={styles.smoke} />
         <span className={styles.axis} aria-hidden="true" />
         <h2 id="cas-title" className={styles.title} data-in>
-          {casClients.title?.map((l, i) => (
+          {title.map((l, i) => (
             <span key={i}>{l}</span>
           ))}
         </h2>

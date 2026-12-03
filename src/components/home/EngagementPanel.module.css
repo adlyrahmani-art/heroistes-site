@@ -9,6 +9,13 @@
   background: var(--fond-clair);
   color: var(--encre);
 }
+/* Dernière lame : pleine largeur, le mot fantôme n'est pas coupé avant le titre du footer */
+@media (min-width: 1025px) {
+  .panel:last-child {
+    flex-basis: 100vw;
+    width: 100vw;
+  }
+}
 
 .axis {
   position: absolute;

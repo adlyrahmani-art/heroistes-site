@@ -143,7 +143,7 @@ async function main() {
       text: hero.text,
       ctaPrimary: button(hero.ctaPrimary),
       ctaSecondary: button(hero.ctaSecondary),
-      image: await image("/images/hero-arrivee.jpg", "Photographie d’ambiance de l’agence Héroïstes"),
+      image: await image("/images/hero-bg.jpg", "Photographie d’ambiance de l’agence Héroïstes"),
     },
     engagementsTitle: "Nos engagements",
     engagements: await Promise.all(

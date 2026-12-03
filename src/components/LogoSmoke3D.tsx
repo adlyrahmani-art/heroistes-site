@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { BLADE_LEFT, BLADE_RIGHT } from "@/components/Logo";
 
-// Fond des sections B2B (réf. labs.lusion.co/about, adapté) : le symbole Héroïstes en volume,
+// Fond de l'intro « Nos cas clients » (réf. labs.lusion.co/about, adapté) : le symbole Héroïstes en volume,
 // fait de milliers de particules floues comme le flou d'un objectif photo.
 // Cycle en boucle : le logo est lisible (flou léger) → il se disperse dans l'espace en vague,
 // du haut vers le bas, le flou grandit → les particules reviennent reconstruire le logo.
@@ -247,22 +247,11 @@ export default function LogoSmoke3D({ className }: { className?: string }) {
       return read;
     };
 
-    // ---------- Souris (légère inclinaison) et défilement ----------
+    // ---------- Souris (légère inclinaison) ----------
     const mouse = new THREE.Vector2();
     const mouseTarget = new THREE.Vector2();
     const onMove = (e: PointerEvent) => mouseTarget.set(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5);
     window.addEventListener("pointermove", onMove, { passive: true });
-
-    const host = canvas.closest<HTMLElement>("[data-smoke-scene]");
-    let drift = 0;
-    const onScroll = () => {
-      if (!host) return;
-      const r = host.getBoundingClientRect();
-      const p = Math.min(Math.max(-r.top / Math.max(r.height - innerHeight, 1), 0), 1);
-      drift = (p - 0.5) * 0.4;
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
 
     let visible = true;
     const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
@@ -275,7 +264,7 @@ export default function LogoSmoke3D({ className }: { className?: string }) {
       const k = Math.min(Math.max(((t % CYCLE) - 4) / 9.5, 0), 1);
       const turn = (Math.floor(t / CYCLE) + k * k * (3 - 2 * k)) * Math.PI;
       pivot.rotation.set(mouse.y * 0.15, mouse.x * 0.3, turn);
-      pivot.position.y = 0.08 * Math.sin(t * 0.2) + drift;
+      pivot.position.y = 0.08 * Math.sin(t * 0.2);
       material.uniforms.uTime.value = t;
 
       renderer.setRenderTarget(rtScene);
@@ -305,7 +294,6 @@ export default function LogoSmoke3D({ className }: { className?: string }) {
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("scroll", onScroll);
       io.disconnect();
       ro.disconnect();
       geometry.dispose();

@@ -79,10 +79,10 @@ function formFields(cf: ContactFormConfig | null): FormField[] {
 
 /**
  * Footer · Bloc 9.10 Contact (maquette « Footer »).
- * Entrée comme la section Expertises : en bas des cas clients, la molette fait défiler de droite à
+ * Entrée comme la section Expertises : en bas des engagements, la molette fait défiler de droite à
  * gauche le titre « Votre prochaine étape » (la section, épinglée, part vers la gauche), puis le
  * footer ; le défilement redevient ensuite vertical dans le footer.
- * Mécanique : la zone chevauche le dernier écran des cas clients (marge −100svh) et réserve deux écrans
+ * Mécanique : la zone chevauche le dernier écran des engagements (marge −100svh) et réserve deux écrans
  * de défilement ; la piste (titre à gauche du footer) y reste collée en haut le temps du glissement.
  */
 export default function Footer({
@@ -160,7 +160,7 @@ export default function Footer({
     const track = trackRef.current!;
     const title = titleRef.current;
     if (!title) return;
-    const previous = document.getElementById("cas-clients");
+    const previous = document.getElementById("engagements");
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const setTone = (v: "light" | "dark") => requestAnimationFrame(() => (document.body.dataset.tone = v));
 
@@ -179,10 +179,9 @@ export default function Footer({
           // Sans la barre de défilement : le titre reste collé à la section qu'il pousse, sans bande entre les deux
           const clientWidth = () => document.documentElement.clientWidth;
           const first = { trigger: zone, start: "top top", end: "+=100%", scrub: true, invalidateOnRefresh: true };
-          // La section précédente reste en place (épinglée) pendant le premier glissement ; on anime son contenu,
-          // jamais le conteneur épinglé
-          ScrollTrigger.create({ trigger: zone, start: "top top", end: "+=100%", pin: previous, pinSpacing: false });
-          gsap.fromTo(previous.children, { x: 0 }, { x: () => -(innerWidth + clientWidth()) / 2, ease: "none", scrollTrigger: first });
+          // La piste des engagements reste épinglée pendant le premier glissement (HorizontalScroll `hold`) ;
+          // on anime son contenu, jamais le conteneur épinglé
+          gsap.fromTo(previous.querySelectorAll("[data-shift]"), { x: 0 }, { x: () => -(innerWidth + clientWidth()) / 2, ease: "none", scrollTrigger: first });
           // Piste : le titre puis le footer, deux écrans de droite à gauche
           gsap.fromTo(
             track,
@@ -194,8 +193,7 @@ export default function Footer({
                 ...first,
                 end: "+=200%",
                 onUpdate: (self) => {
-                  // Header : blanc sur les cas clients, encre dès que le titre clair occupe l'écran
-                  setTone(self.progress > 0.4 ? "light" : "dark");
+                  setTone("light");
                   if (self.progress > 0.1) title.classList.add(styles.in);
                 },
                 onLeave: () => setTone("light"),
@@ -209,7 +207,7 @@ export default function Footer({
           ScrollTrigger.create({
             trigger: zone,
             start: "top 60px",
-            onToggle: (self) => setTone(self.isActive ? "light" : "dark"),
+            onEnter: () => setTone("light"),
           });
         },
       });

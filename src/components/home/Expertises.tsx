@@ -1,7 +1,6 @@
 import RichText from "@/components/RichText";
 import { clean, editAttr } from "@/sanity/lib/clean";
 import { imageUrl } from "@/sanity/lib/image";
-import HorizontalScroll from "./HorizontalScroll";
 import SwipeRow from "./SwipeRow";
 import type { ExpertiseCardData, ExpertisesData, HomeDoc } from "./homeTypes";
 import styles from "./Expertises.module.css";
@@ -46,26 +45,29 @@ function Card({ item, num, i }: { item: ExpertiseCardData; num: number; i: numbe
   );
 }
 
-/** Bloc 9.4 · Expertises : titre, présentation, puis les deux lignes de cartes, en défilement horizontal. */
+/** Fond fixe derrière la piste. */
+export function ExpertisesBackground() {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src="/images/expertises-bg-new.jpg" alt="" className={styles.bgImg} />;
+}
+
+/**
+ * Bloc 9.4 · Expertises : lames titre, présentation, puis les deux lignes de cartes, à placer dans une piste HorizontalScroll.
+ * Cybersécurité masquée en attendant le retour de l'activité : la carte est écartée et les textes de Sanity
+ * (« Six expertises », « les trois suivants ») sont ajustés ici. À retirer à son retour.
+ */
 export default function Expertises({ expertises, doc }: { expertises: ExpertisesData; doc: HomeDoc }) {
-  const cards = expertises.cards ?? [];
+  const cards = (expertises.cards ?? []).filter((c) => !clean(c.title?.join(" ") ?? "").includes("Cybersécurité"));
   // Ratio de la photo : 535 / 581 (×2 pour la netteté), le point focal s'applique.
   const photo = imageUrl(expertises.image, 1070, 1162);
   return (
-    <HorizontalScroll
-      id="expertises"
-      label="Nos expertises"
-      background={
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src="/images/expertises-bg-new.jpg" alt="" className={styles.bgImg} />
-      }
-    >
+    <>
       {/* Lame titre (maquette « Expertises - Titre ») */}
-      <div className={`${styles.panel} ${styles.titlePanel}`} data-panel data-reveal data-tone="dark">
+      <div id="expertises" className={`${styles.panel} ${styles.titlePanel}`} data-panel data-reveal data-tone="dark">
         <h2 className={styles.title} data-speed="-0.1">
           {expertises.title?.map((l, k) => (
             <span key={k} className={styles.ln}>
-              <span>{l}</span>
+              <span>{l.replace(/^Six\b/, "Cinq")}</span>
             </span>
           ))}
           {expertises.subtitle && (
@@ -86,7 +88,7 @@ export default function Expertises({ expertises, doc }: { expertises: Expertises
             </span>
           </p>
           <p className={styles.intro}>
-            <RichText text={expertises.intro ?? ""} />
+            <RichText text={(expertises.intro ?? "").replace("les trois suivants", "les deux suivants")} />
           </p>
         </div>
         <figure className={styles.photo} data-speed="0.06" data-sanity={editAttr(doc, "expertises.image")}>
@@ -98,7 +100,7 @@ export default function Expertises({ expertises, doc }: { expertises: Expertises
       </div>
 
       {/* Lignes de cartes (maquettes « Expertises Cards Ligne 1 / 2 ») */}
-      <SwipeRow label="Nos six expertises">
+      <SwipeRow label="Nos cinq expertises">
         <div className={`${styles.panel} ${styles.cardsPanel}`} data-panel data-reveal data-tone="dark">
           <p className="visually-hidden">Ligne 1 : stratégie</p>
           <div className={styles.cards}>
@@ -107,7 +109,7 @@ export default function Expertises({ expertises, doc }: { expertises: Expertises
             ))}
           </div>
         </div>
-        <div className={`${styles.panel} ${styles.cardsPanel}`} data-panel data-reveal data-tone="dark">
+        <div className={`${styles.panel} ${styles.cardsPanel}`} style={{ "--n": cards.length - 3 } as React.CSSProperties} data-panel data-reveal data-tone="dark">
           <p className="visually-hidden">Ligne 2 : mise en œuvre</p>
           <div className={styles.cards}>
             {cards.slice(3, 6).map((e, i) => (
@@ -116,6 +118,6 @@ export default function Expertises({ expertises, doc }: { expertises: Expertises
           </div>
         </div>
       </SwipeRow>
-    </HorizontalScroll>
+    </>
   );
 }

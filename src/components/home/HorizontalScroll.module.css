@@ -9,6 +9,10 @@
   inset: 0;
 }
 
+.shift {
+  height: 100%;
+}
+
 .track {
   position: relative;
   display: flex;

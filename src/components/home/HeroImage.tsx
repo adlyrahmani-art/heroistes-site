@@ -5,8 +5,8 @@ import * as THREE from "three";
 
 // Effet au survol inspiré de philos.site : autour du curseur, la photo s'éclaire,
 // des ondes concentriques la déforment et les canaux RVB se décalent ; grain animé partout.
-// « La foule qui file » : avec un masque (blanc = zones fixes : coureur, ruban, décor), le public glisse et s'étire
-// vers la droite en continu, le coureur reste net.
+// « La foule qui file » : avec un masque (blanc = l'héroïne), la foule autour glisse et s'étire
+// vers la droite en continu, l'héroïne reste nette.
 
 const vertexShader = /* glsl */ `
   varying vec2 vUv;
@@ -75,7 +75,7 @@ const fragmentShader = /* glsl */ `
     float shift = 0.008 * zone;
     vec3 tex;
 
-    // Foule : bande du public (hors ciel, sol et zone noire de gauche), sauf les zones fixes du masque
+    // Foule : bande des passants (hors ciel, sol et zone noire de gauche), sauf l'héroïne
     float band = smoothstep(0.14, 0.3, cuv.y) * smoothstep(0.82, 0.68, cuv.y) * smoothstep(0.28, 0.48, cuv.x);
     float flow = uFlow * band * (1.0 - texture2D(uMask, cuv).r);
     if (flow > 0.001) {

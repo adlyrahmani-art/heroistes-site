@@ -7,7 +7,7 @@ export const expertises = [
   { key: "branding", label: "Branding et contenu" },
   { key: "digital", label: "Digital Experience" },
   { key: "acquisition", label: "Acquisition et performance" },
-  { key: "cybersecurite", label: "Cybersécurité" },
+  // Masquée en attendant le retour de l'activité : { key: "cybersecurite", label: "Cybersécurité" },
 ] as const;
 
 export type ExpertiseKey = (typeof expertises)[number]["key"];

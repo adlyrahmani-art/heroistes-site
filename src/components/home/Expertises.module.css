@@ -127,10 +127,10 @@
 
 
 /* ---------- Lames de cartes ---------- */
-/* 3 cartes (1765) + une marge de 40 de chaque côté : même écart entre deux lames qu'entre deux cartes */
+/* --n cartes de 535 espacées de 80 + une marge de 40 de chaque côté : même écart entre deux lames qu'entre deux cartes */
 .cardsPanel {
-  flex-basis: calc(1845 * var(--u));
-  width: calc(1845 * var(--u));
+  flex-basis: calc(var(--n, 3) * 615 * var(--u));
+  width: calc(var(--n, 3) * 615 * var(--u));
 }
 .cards {
   position: absolute;
@@ -298,7 +298,7 @@
   }
 }
 
-/* Mobile et tablette portrait : lames empilées, six cartes balayées au doigt (SwipeRow),
+/* Mobile et tablette portrait : lames empilées, cartes balayées au doigt (SwipeRow),
    texte des cartes toujours visible */
 @media (max-width: 1024px) {
   .panel,

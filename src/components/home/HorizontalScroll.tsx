@@ -14,10 +14,11 @@ gsap.registerPlugin(ScrollTrigger);
  * - [data-reveal]      la lame reçoit la classe .is-in quand elle entre à l'écran
  * - [data-speed="0.2"] parallaxe horizontale (positif = plus lent que la piste)
  * `background` reste fixe derrière la piste pendant que les lames défilent.
+ * `hold` : la piste reste épinglée un écran de plus, le temps que le footer la pousse vers la gauche.
  */
-type Props = { children: ReactNode; id?: string; label?: string; background?: ReactNode };
+type Props = { children: ReactNode; id?: string; label?: string; background?: ReactNode; hold?: boolean };
 
-export default function HorizontalScroll({ children, id, label, background }: Props) {
+export default function HorizontalScroll({ children, id, label, background, hold = false }: Props) {
   const wrapRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
 
@@ -61,18 +62,28 @@ export default function HorizontalScroll({ children, id, label, background }: Pr
     }, wrap);
 
     function desktop() {
+      const held = hold && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const pin = ScrollTrigger.create({
+        trigger: wrap,
+        pin: true,
+        start: "top top",
+        end: () => "+=" + (distance() + (held ? window.innerHeight : 0)),
+        invalidateOnRefresh: true,
+      });
+      // La section passe sous le header avant que la piste n'avance
+      ScrollTrigger.create({ trigger: wrap, start: "top 60px", onEnter: () => toneAt(-gsap.getProperty(track, "x") as number) });
       const move = gsap.to(track, {
         x: () => -distance(),
         ease: "none",
         scrollTrigger: {
           trigger: wrap,
-          pin: true,
           scrub: 1,
-          start: "top top",
-          end: () => "+=" + distance(),
+          // Mêmes bornes que l'épinglage, en valeurs absolues : mesurées sur la section, elles compteraient son espace réservé
+          start: () => pin.start,
+          end: () => pin.start + distance(),
           invalidateOnRefresh: true,
           onUpdate: () => toneAt(-gsap.getProperty(track, "x") as number),
-          onLeave: () => setTone("dark"),
+          onLeave: () => toneAt(distance()),
           onEnterBack: () => toneAt(-gsap.getProperty(track, "x") as number),
         },
       });
@@ -80,12 +91,10 @@ export default function HorizontalScroll({ children, id, label, background }: Pr
       // Entrée des lames : titre d'abord, puis contenu (transitions CSS sur .is-in)
       panels.forEach((panel) => {
         if (!panel.matches("[data-reveal]")) return;
-        ScrollTrigger.create({
-          trigger: panel,
-          containerAnimation: move,
-          start: "left 70%",
-          onEnter: () => panel.classList.add("is-in"),
-        });
+        const onEnter = () => panel.classList.add("is-in");
+        // Première lame : elle arrive par le bas, avec la section
+        if (panel === panels[0]) ScrollTrigger.create({ trigger: wrap, start: "top 60%", once: true, onEnter });
+        else ScrollTrigger.create({ trigger: panel, containerAnimation: move, start: "left 70%", onEnter });
       });
 
       // Parallaxe : chaque calque glisse à sa propre vitesse pendant la traversée de sa lame
@@ -116,7 +125,7 @@ export default function HorizontalScroll({ children, id, label, background }: Pr
       ctx.revert();
       delete document.body.dataset.tone;
     };
-  }, []);
+  }, [hold]);
 
   return (
     <section ref={wrapRef} id={id} aria-label={label} className={styles.wrap} data-cursor="scroll">
@@ -125,8 +134,11 @@ export default function HorizontalScroll({ children, id, label, background }: Pr
           {background}
         </div>
       )}
-      <div ref={trackRef} className={styles.track}>
-        {children}
+      {/* data-shift : le footer pousse la dernière piste vers la gauche sans toucher à son propre défilement */}
+      <div className={styles.shift} data-shift>
+        <div ref={trackRef} className={styles.track}>
+          {children}
+        </div>
       </div>
     </section>
   );

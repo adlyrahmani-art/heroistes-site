@@ -3,8 +3,8 @@
   --u: calc(100vw / 1920);
   position: relative;
   z-index: 3;
-  /* chevauche le dernier écran des cas clients et réserve un écran pour le glissement horizontal */
-  margin-top: -100svh;
+  /* chevauche le dernier écran des engagements et l'écran pendant lequel ils restent épinglés (HorizontalScroll `hold`) */
+  margin-top: -200svh;
   overflow-x: clip;
   pointer-events: none;
 }
@@ -38,7 +38,7 @@
   flex-direction: column;
   font-family: var(--font-display);
   text-transform: uppercase;
-  /* calé sur la largeur, comme « Nos engagements » et « Six expertises transverses » : même taille */
+  /* calé sur la largeur, comme « Nos engagements » et « Cinq expertises transverses » : même taille */
   font-size: max(40px, calc(128 * 100vw / 1920));
   line-height: 1.02;
   letter-spacing: -0.03em;

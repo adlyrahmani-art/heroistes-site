@@ -9,8 +9,7 @@ import EngagementPanel from "@/components/home/EngagementPanel";
 import engagementStyles from "@/components/home/EngagementPanel.module.css";
 import LogosBand from "@/components/home/LogosBand";
 import Besoins from "@/components/home/Besoins";
-import Expertises from "@/components/home/Expertises";
-import B2BSections from "@/components/home/B2BSections";
+import Expertises, { ExpertisesBackground } from "@/components/home/Expertises";
 import CasClients from "@/components/home/CasClients";
 import { clean } from "@/sanity/lib/clean";
 import { cachedFetch, getDynamicFetchOptions } from "@/sanity/lib/live";
@@ -29,9 +28,21 @@ export default async function Home() {
     <>
       <SiteHeader />
       <main id="accueil">
-        {/* Sections 1 et 2 : défilement horizontal */}
-        <HorizontalScroll>
+        {/* Hero puis Expertises : défilement horizontal */}
+        <HorizontalScroll label="Présentation et expertises" background={<ExpertisesBackground />}>
           {home.hero && <HeroPanel hero={home.hero} />}
+          {home.expertises && <Expertises expertises={home.expertises} doc={doc} />}
+        </HorizontalScroll>
+
+        {/* Sections suivantes : défilement vertical */}
+        {home.logosBand && <LogosBand logos={home.logosBand} doc={doc} />}
+        {home.besoins && <Besoins besoins={home.besoins} doc={doc} />}
+
+        {/* Cas clients : intro puis cas épinglés, dévoilés un à un (réf. mattis « We build websites ») */}
+        {home.casClients && <CasClients casClients={home.casClients} doc={doc} />}
+
+        {/* Engagements : défilement horizontal, prolongé par l'entrée du footer */}
+        <HorizontalScroll id="engagements" label="Nos engagements" hold>
           <SectionTitlePanel title={home.engagementsTitle ?? ""} />
           <SwipeRow label="Nos engagements" className={engagementStyles.row}>
             {home.engagements?.map((e, i) => (
@@ -39,23 +50,9 @@ export default async function Home() {
             ))}
           </SwipeRow>
         </HorizontalScroll>
-
-        {/* Sections suivantes : défilement vertical */}
-        {home.logosBand && <LogosBand logos={home.logosBand} doc={doc} />}
-        {home.besoins && <Besoins besoins={home.besoins} doc={doc} />}
-
-        {/* Section Expertises : défilement horizontal, puis retour au vertical */}
-        {home.expertises && <Expertises expertises={home.expertises} doc={doc} />}
-
-        {/* Pourquoi une agence B2B : fond fumée WebGL et parallaxe en calques */}
-        <B2BSections />
-
-        {/* Cas clients : intro puis cas épinglés, dévoilés un à un (réf. mattis « We build websites ») */}
-        {home.casClients && <CasClients casClients={home.casClients} doc={doc} />}
-
       </main>
 
-      {/* Footer : entre de droite à gauche par-dessus les cas clients (mouvement des Expertises) */}
+      {/* Footer : entre de droite à gauche à la suite des engagements */}
       <SiteFooter lead={home.contactLead?.lead ?? []} />
     </>
   );
