@@ -37,8 +37,8 @@
 }
 .title {
   position: absolute;
-  /* sous le flou du menu (Header .blur) */
-  top: max(118px, calc(95 * var(--vy)));
+  /* haut des capitales aligné sur la première ligne du texte (.introBody) */
+  top: calc(290 * var(--vy) - 4 * var(--u));
   right: calc(50% + 17 * var(--u));
   display: flex;
   flex-direction: column;
@@ -161,7 +161,7 @@
   height: 100svh;
   overflow: hidden;
   isolation: isolate;
-  background: #3a3a3a;
+  background: #303030;
   color: var(--blanc);
 }
 .bg {
@@ -171,6 +171,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  opacity: 0.12;
 }
 /* Léger grain sur le fond (la photo centrale, au-dessus, reste nette) */
 .slide::before {
@@ -290,7 +291,6 @@
   width: calc(var(--size) * var(--u));
   height: auto;
   translate: -50% -50%;
-  border-radius: 50%;
 }
 
 /* Titre, puces et actions : deux colonnes de part et d'autre de la ligne centrale */
@@ -301,11 +301,18 @@
   width: calc(1325 * var(--u));
   display: grid;
   grid-template-columns: 1fr 1fr;
+  height: calc(227 * var(--vy));
+}
+.info > div:first-child {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
 }
 .caseTitle {
   font-family: var(--font-display);
-  font-size: max(24px, calc(44 * var(--u)));
-  line-height: 1.02;
+  font-size: max(24px, calc(40 * var(--u)));
+  line-height: 1;
   letter-spacing: -0.02em;
   max-width: calc(640 * var(--u));
 }
@@ -313,38 +320,12 @@
   color: var(--turquoise);
   text-transform: uppercase;
 }
-.items {
-  margin: calc(44 * var(--vy)) 0 0;
-  padding: 0;
-  list-style: none;
-  font-weight: 300;
-  font-size: max(13px, calc(16.5 * var(--u)));
-  line-height: 1.45;
+.tags {
+  max-width: calc(600 * var(--u));
 }
-.items li {
-  display: flex;
-  align-items: center;
-  gap: 0.6em;
-}
-.items li::before {
-  content: "→";
-  font-size: 1.1em;
-  opacity: 0.7;
-}
-.stat {
-  margin-top: calc(14 * var(--vy));
-  max-width: calc(640 * var(--u));
-  font-weight: 300;
-  font-size: max(13px, calc(16.5 * var(--u)));
-  line-height: 1.45;
-}
-.stat strong {
-  font-weight: 700;
-}
-/* « Découvrez » et le bouton au niveau de la première ligne du titre : ils restent visibles
-   même quand le panneau suivant monte par-dessus */
+/* « Découvrez » et le bouton en bas, sur la ligne des pastilles */
 .actions {
-  align-self: start;
+  align-self: end;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -461,6 +442,7 @@
     top: auto;
     left: auto;
     width: 100%;
+    height: auto;
     grid-template-columns: 1fr;
   }
   .caseTitle {
@@ -468,16 +450,11 @@
     font-size: clamp(21px, 5.6vw, 34px);
     line-height: 1.1;
   }
-  .items {
-    margin-top: 12px;
-    font-size: 14px;
-    line-height: 1.45;
+  .info > div:first-child {
+    gap: 14px;
   }
-  .stat {
-    margin-top: 8px;
+  .tags {
     max-width: none;
-    font-size: 13px;
-    line-height: 1.4;
   }
   .actions {
     order: 2;
@@ -517,10 +494,6 @@
   }
   .logo {
     width: calc(var(--size) * 0.8px);
-  }
-  .items,
-  .stat {
-    font-size: 16px;
   }
 }
 

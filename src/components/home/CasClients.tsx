@@ -5,6 +5,8 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import LogoSmoke3D from "@/components/LogoSmoke3D";
 import RichText from "@/components/RichText";
+import CaseTags from "@/components/case/CaseTags";
+import { caseHref, getProject, homeCases } from "@/content/cases/listing";
 import { clean, editAttr } from "@/sanity/lib/clean";
 import { imageUrl } from "@/sanity/lib/image";
 import type { CasClientsData, HomeDoc } from "./homeTypes";
@@ -96,7 +98,11 @@ export default function CasClients({ casClients, doc }: { casClients: CasClients
     };
   }, []);
 
-  const cases = casClients.cases ?? [];
+  // Contenu du code : les cas de l'accueil dans Sanity (Pranéo, Rezo Partage, Isère Habitat) ne sont plus affichés
+  const cases = homeCases.flatMap((h) => {
+    const p = getProject(h.slug);
+    return p ? [{ ...p, ...h }] : [];
+  });
   // « Modestement. » retiré du titre (encore présent dans Sanity)
   const title = (casClients.title ?? []).filter((l) => !clean(l).startsWith("Modestement"));
   const introSrc = imageUrl(casClients.image, 1072, 642);
@@ -125,7 +131,7 @@ export default function CasClients({ casClients, doc }: { casClients: CasClients
           )}
         </div>
         {cases[0] && (
-          <a href={`#cas-${clean(cases[0].slug ?? cases[0]._id)}`} className={styles.hint}>
+          <a href={`#cas-${cases[0].slug}`} className={styles.hint}>
             <svg className={styles.mouse} viewBox="0 0 19 43" fill="none" stroke="currentColor" aria-hidden="true">
               <rect x="1" y="1" width="17" height="27" rx="8.5" strokeWidth="1.6" />
               <path d="M9.5 7v6" strokeWidth="1.6" strokeLinecap="round" />
@@ -141,44 +147,24 @@ export default function CasClients({ casClients, doc }: { casClients: CasClients
 
       {/* Cas : panneaux épinglés qui se recouvrent l'un l'autre */}
       <div ref={stackRef} className={styles.stack}>
-        {cases.map((c) => {
-          const slug = clean(c.slug ?? c._id);
-          const cdoc = { _id: clean(c._id), _type: "caseStudy" };
-          const bg = imageUrl(c.background, 1600);
-          const photo = imageUrl(c.image, 1325, 476);
-          const logo = imageUrl(c.logo, 400);
-          const stat = c.keyFigures?.[0];
-          // Page détail du cas : lien sur « Le cas … » (lien principal) et sur la photo (doublon masqué)
-          const href = c.slug ? `/cas-clients/${clean(c.slug)}` : null;
-          const photoImg = photo && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              className={styles.cardImg}
-              src={photo}
-              alt={href ? "" : (clean(c.image?.alt) ?? "")}
-              width={1325}
-              height={476}
-              loading="lazy"
-              data-sanity={editAttr(cdoc, "image")}
-            />
-          );
+        {cases.map(({ logoWidth, ...c }) => {
+          const href = caseHref(c.slug);
+          const photo = `/images/cases/home-${c.slug}.jpg`;
           return (
-            <div key={clean(c._id)} className={styles.item}>
-              <article id={`cas-${slug}`} className={styles.slide} data-slide aria-labelledby={`cas-${slug}-title`}>
-                {bg && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img className={styles.bg} src={bg} alt="" loading="lazy" data-sanity={editAttr(cdoc, "background")} />
-                )}
+            <div key={c.slug} className={styles.item}>
+              <article id={`cas-${c.slug}`} className={styles.slide} data-slide aria-labelledby={`cas-${c.slug}-title`}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className={styles.bg} src={photo} alt="" loading="lazy" />
                 <span className={styles.line} aria-hidden="true" />
 
                 {/* Nom du client qui défile en continu, derrière la photo */}
-                <div className={styles.marquee} data-fixed aria-hidden="true" data-sanity={editAttr(cdoc, "clientName")}>
+                <div className={styles.marquee} data-fixed aria-hidden="true">
                   <div className={styles.track}>
                     {[0, 1].map((k) => (
                       <span key={k}>
                         {Array.from({ length: 4 }, (_, j) => (
                           <span key={j} className={styles.word}>
-                            {clean(c.clientName)}
+                            {c.shortName ?? c.name}
                           </span>
                         ))}
                       </span>
@@ -186,56 +172,35 @@ export default function CasClients({ casClients, doc }: { casClients: CasClients
                   </div>
                 </div>
 
+                {/* Page détail du cas : lien sur « Le cas … » (lien principal) et sur la photo (doublon masqué) */}
                 <figure className={styles.card} data-fixed>
-                  {photo && href ? (
-                    <a href={href} className={styles.cardLink} aria-hidden="true" tabIndex={-1}>
-                      {photoImg}
-                    </a>
-                  ) : (
-                    photoImg
-                  )}
-                  <figcaption className={styles.tag}>{c.tag}</figcaption>
-                  {logo && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      className={styles.logo}
-                      src={logo}
-                      alt={clean(c.logo?.alt) ?? ""}
-                      style={{ "--size": c.logoSize } as React.CSSProperties}
-                      loading="lazy"
-                      data-sanity={editAttr(cdoc, "logo")}
-                    />
-                  )}
+                  <a href={href} className={styles.cardLink} aria-hidden="true" tabIndex={-1}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img className={styles.cardImg} src={photo} alt="" width={1325} height={476} loading="lazy" />
+                  </a>
+                  <figcaption className={styles.tag}>{c.sector}</figcaption>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    className={styles.logo}
+                    src={`/images/cases/home-${c.slug}-logo.png`}
+                    alt=""
+                    style={{ "--size": logoWidth } as React.CSSProperties}
+                    loading="lazy"
+                  />
                 </figure>
 
                 <div className={styles.info}>
                   <div>
-                    <h3 id={`cas-${slug}-title`} className={styles.caseTitle}>
-                      <span className={styles.name}>{c.clientName} :</span> {c.question}
+                    <h3 id={`cas-${c.slug}-title`} className={styles.caseTitle}>
+                      <span className={styles.name}>{c.name} :</span> {c.subtitle}
                     </h3>
-                    <ul className={styles.items}>
-                      {c.highlights?.map((it, n) => (
-                        <li key={n}>{it}</li>
-                      ))}
-                    </ul>
-                    {stat?.result && (
-                      <p className={styles.stat}>
-                        <strong>{stat.result}</strong> {stat.detail}
-                      </p>
-                    )}
+                    <CaseTags tags={c.tags} className={styles.tags} />
                   </div>
                   <div className={styles.actions}>
-                    {href ? (
-                      <a href={href} className={`${styles.discover} ${styles.discoverLink}`}>
-                        <small>Découvrez</small>
-                        Le cas {c.clientName}
-                      </a>
-                    ) : (
-                      <p className={styles.discover}>
-                        <small>Découvrez</small>
-                        Le cas {c.clientName}
-                      </p>
-                    )}
+                    <a href={href} className={`${styles.discover} ${styles.discoverLink}`}>
+                      <small>Découvrez</small>
+                      Le cas {c.name}
+                    </a>
                     {casClients.cta?.href && (
                       <a href={clean(casClients.cta.href)} className={`btn ${styles.cta}`}>
                         {casClients.cta.label}

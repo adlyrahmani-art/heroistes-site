@@ -221,6 +221,10 @@
   display: block;
   font-weight: 700;
 }
+/* « Découvrez l’expertise » sur sa propre ligne */
+.more {
+  display: block;
+}
 .link {
   font-weight: 700;
   text-decoration: underline;

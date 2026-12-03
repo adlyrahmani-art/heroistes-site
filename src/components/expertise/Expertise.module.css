@@ -1,0 +1,569 @@
+/* Cotes : maquettes Figma des 5 pages Expertises (1920 de large), 1 px = var(--u). Page verticale : échelle sur la largeur. */
+.page {
+  --u: calc(100vw / 1920);
+  --line: #2b2b2c;
+  overflow-x: clip;
+  padding-top: calc(79 * var(--u)); /* place du menu fixe */
+  background: #0a0a0b;
+  color: var(--blanc);
+}
+
+/* ---------- Onglets ---------- */
+.tabs {
+  padding: calc(72 * var(--u)) calc(128 * var(--u)) 0;
+}
+.tabs ul {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: calc(56 * var(--u));
+  margin: 0;
+  padding: 0 0 calc(56 * var(--u));
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+}
+.tabs a {
+  position: relative;
+  display: block;
+  padding: calc(6 * var(--u)) 0 calc(22 * var(--u));
+  font-size: max(11px, calc(13 * var(--u)));
+  font-weight: 700;
+  line-height: calc(17 / 13);
+  letter-spacing: 0.077em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: color var(--dur-m);
+}
+.tabs a:not([aria-current])::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: calc(8 * var(--u));
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--turquoise);
+  transition: scale var(--dur-m) var(--ease-reveal);
+}
+.tabs a:hover:not([aria-current]) {
+  color: var(--turquoise);
+}
+.tabs a:hover:not([aria-current])::after {
+  scale: 1.75;
+}
+.tabs a[aria-current] {
+  padding: calc(14 * var(--u)) calc(28 * var(--u));
+  border-radius: 999px;
+  background: var(--turquoise);
+  color: #101011;
+  font-weight: 900;
+}
+.tabs a:focus-visible {
+  outline: 2px solid var(--blanc);
+  outline-offset: 4px;
+}
+
+/* ---------- Titre ---------- */
+.head {
+  padding: calc(120 * var(--u)) calc(160 * var(--u));
+  text-align: center;
+}
+.h1 {
+  font-family: var(--font-display);
+  font-size: calc(180 * var(--u));
+  line-height: 0.96;
+  text-wrap: wrap;
+}
+.long .h1 {
+  max-width: calc(1200 * var(--u));
+  margin: 0 auto;
+  font-size: calc(150 * var(--u));
+}
+.sub {
+  margin-top: calc(36 * var(--u));
+  color: var(--gris-clair);
+  font-size: calc(32 * var(--u));
+  font-weight: 300;
+  line-height: 1.3;
+}
+.h1,
+.sub,
+.visual {
+  animation: rise var(--dur-xl) var(--ease-reveal) both;
+}
+.sub {
+  animation-delay: 90ms;
+}
+.visual {
+  animation-delay: 180ms;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+}
+
+/* ---------- Visuel principal ---------- */
+.visual {
+  position: relative;
+  height: calc(860 * var(--u));
+  margin: 0 calc(128 * var(--u));
+  overflow: hidden;
+  background: var(--noir);
+}
+.visual img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.visual:not(.shaded)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(10, 10, 11, 0.15), rgba(10, 10, 11, 0.75));
+  pointer-events: none;
+}
+/* Noms défilants : l'expertise de la page en plein, les autres au trait. Le bloc a la largeur du nom de la page
+   (.sizer) et il est centré : le défilement part donc de ce nom, au milieu du cadre. */
+.names {
+  position: absolute;
+  z-index: 1;
+  top: calc(590 * var(--u));
+  left: 50%;
+  translate: -50% 0;
+  font-family: var(--font-display);
+  font-size: calc(var(--name) * var(--u));
+  line-height: calc(120 * var(--u));
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.lower .names {
+  top: calc(604 * var(--u));
+}
+.sizer {
+  visibility: hidden;
+}
+/* Trois suites identiques : on part de la deuxième, la boucle est invisible */
+.track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  width: max-content;
+  transform: translateX(calc(-100% / 3));
+  animation: names 70s 1.2s linear infinite;
+  will-change: transform;
+}
+.track:hover {
+  animation-play-state: paused;
+}
+@keyframes names {
+  from {
+    transform: translateX(calc(-100% / 3));
+  }
+  to {
+    transform: translateX(calc(-200% / 3));
+  }
+}
+.track > div {
+  display: flex;
+}
+.track a,
+.track span {
+  margin-right: calc(90 * var(--u));
+}
+.track a {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.55);
+  transition: -webkit-text-stroke-color var(--dur-m);
+}
+.track a:hover {
+  -webkit-text-stroke-color: var(--turquoise);
+}
+
+/* ---------- Introduction, photo et texte ---------- */
+.intro {
+  padding: calc(200 * var(--u)) calc(300 * var(--u));
+  font-family: var(--font-display);
+  font-size: calc(52 * var(--u));
+  line-height: 1.28;
+  text-align: center;
+  white-space: pre-line;
+}
+.intro strong {
+  color: var(--turquoise);
+  font-weight: 400;
+}
+.duo {
+  display: grid;
+  grid-template-columns: calc(620 * var(--u)) calc(680 * var(--u));
+  column-gap: calc(140 * var(--u));
+  align-items: center;
+  padding: 0 calc(240 * var(--u)) calc(200 * var(--u));
+}
+.duo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 620 / 780;
+  object-fit: cover;
+}
+.duo p {
+  color: var(--gris-clair);
+  font-size: calc(28 * var(--u));
+  font-weight: 300;
+  line-height: 1.55;
+  white-space: pre-line;
+}
+.duo p::before {
+  content: "";
+  display: block;
+  width: calc(56 * var(--u));
+  height: 2px;
+  margin-bottom: calc(36 * var(--u));
+  background: var(--turquoise);
+}
+
+/* ---------- Bande défilante ---------- */
+.band {
+  padding: calc(50 * var(--u)) 0;
+  color: #5d5d5d;
+  font-family: var(--font-display);
+  font-size: calc(200 * var(--u));
+  line-height: 1;
+  text-transform: uppercase;
+  overflow: hidden;
+}
+.band div {
+  display: flex;
+  width: max-content;
+  margin-left: calc(128 * var(--u));
+  animation: band 90s linear infinite;
+}
+.band p {
+  white-space: pre;
+}
+@keyframes band {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ---------- Contenu ---------- */
+.blocks {
+  padding: calc(160 * var(--u)) calc(128 * var(--u)) calc(80 * var(--u));
+}
+.blocks p {
+  padding: calc(64 * var(--u)) calc(200 * var(--u)) calc(64 * var(--u)) 0;
+  border-top: 1px solid var(--line);
+  color: #e1e1e1;
+  font-size: calc(26 * var(--u));
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+/* ---------- Cas clients liés ---------- */
+.cases {
+  padding: calc(40 * var(--u)) calc(128 * var(--u)) calc(180 * var(--u));
+}
+.cases h2 {
+  padding-bottom: calc(64 * var(--u));
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-display);
+  font-size: calc(72 * var(--u));
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+.cases small {
+  display: block;
+  margin-bottom: calc(20 * var(--u));
+  color: var(--turquoise);
+  font: 700 max(11px, calc(12 * var(--u))) / 1.25 var(--font-ui);
+  letter-spacing: 0;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, calc(522 * var(--u)));
+  gap: calc(48 * var(--u));
+  align-items: start;
+  padding-top: calc(64 * var(--u));
+}
+.cards article {
+  padding-bottom: calc(40 * var(--u));
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+.photo {
+  position: relative;
+  aspect-ratio: 522 / 340;
+  overflow: hidden;
+  background: var(--anthracite);
+}
+.photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.photo p {
+  position: absolute;
+  top: calc(24 * var(--u));
+  left: calc(24 * var(--u));
+  padding: calc(6 * var(--u)) calc(12 * var(--u));
+  background: var(--turquoise);
+  color: #101011;
+  font-size: max(11px, calc(12 * var(--u)));
+  font-weight: 900;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+.cards h3 {
+  margin-top: calc(36 * var(--u));
+  font-family: var(--font-display);
+  font-size: calc(52 * var(--u));
+  line-height: 1;
+  text-transform: uppercase;
+}
+.cardText {
+  margin-top: calc(8 * var(--u));
+  color: var(--gris-clair);
+  font-family: var(--font-display);
+  font-size: calc(28 * var(--u));
+  line-height: 1.2;
+}
+.link {
+  margin-top: calc(64 * var(--u));
+  color: rgba(255, 255, 255, 0.6);
+  font-size: max(11px, calc(10 * var(--u)));
+  font-weight: 300;
+  line-height: 1.4;
+}
+.link strong,
+.link a {
+  position: relative;
+  display: block;
+  width: fit-content;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: max(12px, calc(12 * var(--u)));
+  font-weight: 700;
+  text-transform: uppercase;
+  transition: color var(--dur-m);
+}
+/* Seul le nom du cas est cliquable ; zone agrandie sans bouger le texte */
+.link a::after {
+  content: "";
+  position: absolute;
+  inset: -4px -8px -14px;
+}
+.link a:hover {
+  color: var(--turquoise);
+}
+.link a:focus-visible {
+  outline: 2px solid var(--turquoise);
+  outline-offset: 6px;
+}
+
+/* Entrées : masquées seulement une fois le script prêt */
+.page[data-ready] [data-in] {
+  transition:
+    opacity 1s var(--ease-reveal),
+    translate 1s var(--ease-reveal);
+}
+.page[data-ready] [data-in]:not([data-shown]) {
+  opacity: 0;
+  translate: 0 40px;
+}
+
+/* Portables : onglets au plancher de 11 px, on resserre pour garder une seule ligne */
+@media (min-width: 1025px) and (max-width: 1500px) {
+  .tabs ul {
+    gap: calc(36 * var(--u));
+  }
+  .tabs a {
+    letter-spacing: 0.04em;
+  }
+  .intro {
+    padding-inline: calc(260 * var(--u));
+  }
+  .duo p {
+    font-size: max(17px, calc(28 * var(--u)));
+  }
+  .blocks p {
+    font-size: max(17px, calc(26 * var(--u)));
+  }
+}
+
+/* ---------- Mobile et tablette portrait ---------- */
+@media (max-width: 1024px) {
+  .page {
+    padding-top: 84px;
+  }
+  /* Une seule rangée qui défile du doigt */
+  .tabs {
+    padding: 8px 0 0;
+  }
+  .tabs ul {
+    justify-content: flex-start;
+    align-items: center;
+    gap: 26px;
+    padding: 4px var(--gut) 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs ul::-webkit-scrollbar {
+    display: none;
+  }
+  .tabs li {
+    flex: none;
+  }
+  .tabs a {
+    padding: 14px 0;
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .tabs a:not([aria-current])::after {
+    bottom: 4px;
+  }
+  .tabs a[aria-current] {
+    padding: 14px 20px;
+  }
+  .head {
+    padding: 56px var(--gut) 48px;
+  }
+  .h1,
+  .long .h1 {
+    max-width: none;
+    font-size: clamp(44px, 12.4vw, 120px);
+  }
+  .sub {
+    margin-top: 18px;
+    font-size: clamp(18px, 4.8vw, 28px);
+  }
+  .visual {
+    height: auto;
+    aspect-ratio: 4 / 5;
+    margin: 0 var(--gut);
+  }
+  .names,
+  .lower .names {
+    top: auto;
+    bottom: 40px;
+    left: 20px; /* départ au bord : un nom long ne tient pas dans le cadre */
+    translate: none;
+    font-size: clamp(44px, 12vw, 96px);
+    line-height: 1.2;
+  }
+  .track {
+    animation-duration: 50s;
+  }
+  .track a,
+  .track span {
+    margin-right: 0.7em;
+  }
+  .intro {
+    padding: var(--section-y) var(--gut);
+    font-size: clamp(25px, 6.4vw, 42px);
+  }
+  .duo {
+    grid-template-columns: 1fr;
+    row-gap: 36px;
+    padding: 0 var(--gut) var(--section-y);
+  }
+  .duo p {
+    font-size: 18px;
+  }
+  .duo p::before {
+    width: 48px;
+    margin-bottom: 24px;
+  }
+  .band {
+    padding: 8px 0;
+    font-size: clamp(72px, 19vw, 150px);
+  }
+  .band div {
+    margin-left: var(--gut);
+    animation-duration: 60s;
+  }
+  .blocks {
+    padding: var(--section-y) var(--gut) 0;
+  }
+  .blocks p {
+    padding: 32px 0;
+    font-size: 17px;
+  }
+  .cases {
+    padding: var(--section-y) var(--gut);
+  }
+  .cases h2 {
+    padding-bottom: 28px;
+    font-size: clamp(40px, 11vw, 72px);
+    line-height: 1.05;
+  }
+  .cases small {
+    margin-bottom: 12px;
+    font-size: 12px;
+  }
+  .cards {
+    grid-template-columns: 1fr;
+    gap: 48px;
+    padding-top: 32px;
+  }
+  .cards article {
+    padding-bottom: 28px;
+  }
+  .photo p {
+    top: 14px;
+    left: 14px;
+    padding: 5px 10px;
+  }
+  .cards h3 {
+    margin-top: 24px;
+    font-size: clamp(34px, 9.4vw, 52px);
+  }
+  .cardText {
+    font-size: clamp(21px, 5.6vw, 28px);
+  }
+  .link {
+    margin-top: 26px;
+    font-size: 12px;
+  }
+  .link strong,
+  .link a {
+    font-size: 13px;
+  }
+}
+@media (min-width: 700px) and (max-width: 1024px) {
+  .visual {
+    aspect-ratio: 1664 / 1100;
+  }
+  .duo {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 48px;
+  }
+  .cards {
+    grid-template-columns: 1fr 1fr;
+    gap: 48px 32px;
+  }
+  .cards h3 {
+    font-size: 38px;
+  }
+  .cardText {
+    font-size: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .h1,
+  .sub,
+  .visual,
+  .track,
+  .band div {
+    animation: none;
+  }
+  .page[data-ready] [data-in]:not([data-shown]) {
+    opacity: 1;
+    translate: none;
+  }
+}

@@ -21,6 +21,7 @@ export type Project = {
   /** Nom court (projets voisins), quand il diffère. */
   shortName?: string;
   sector: string;
+  /** « \n » force un retour à la ligne. */
   subtitle: string;
   /** Chiffre clé ; « + » et « ° » sont dessinés en traits fins. */
   figure: { value: string; suffix?: "+" | "°"; text: string };
@@ -35,21 +36,21 @@ const commercial: CaseTag = { label: "Développement commercial", key: "commerci
 const conseil: CaseTag = { label: "Conseil", key: "conseil" };
 const digital: CaseTag = { label: "Digital Experience", key: "digital" };
 
-/** Les projets, du plus récent au plus ancien (maquette « Page Cas clients — Listing »). Cet ordre fixe aussi les projets voisins. */
+/** Les projets, du plus récent au plus ancien (maquette Figma « Page Cas clients — V2 Listing »). Cet ordre fixe aussi les projets voisins. */
 export const projects: Project[] = [
   {
-    slug: "praneo",
-    name: "Pranéo",
-    sector: "Plateforme bien-être · Lancement",
-    subtitle: "Orchestrer un lancement à double enjeu, professionnels et particuliers",
-    figure: { value: "10", suffix: "+", text: "leads générés par jour grâce aux campagnes d’acquisition" },
-    tags: [acquisition, branding, conseil, { label: "SEO / Landing page" }],
+    slug: "bioport",
+    name: "Bioport",
+    sector: "Logistique & insertion",
+    subtitle: "Développer les opportunités commerciales d’une logistique engagée",
+    figure: { value: "400", suffix: "+", text: "contacts sélectionnés et activés, 3 RDV dès le 1er mois" },
+    tags: [commercial, conseil, digital],
   },
   {
     slug: "carpigiani",
     name: "Carpigiani France",
     shortName: "Carpigiani",
-    sector: "Équipement professionnel",
+    sector: "Industrie et équipement professionnel",
     subtitle: "Soutenir la saison commerciale et générer plus de 700 leads",
     figure: { value: "700", suffix: "+", text: "leads uniques générés en six mois de campagne" },
     tags: [acquisition, { label: "Branding et vidéos", key: "branding" }, digital, { label: "Assets pour les réseaux sociaux" }],
@@ -57,7 +58,7 @@ export const projects: Project[] = [
   {
     slug: "beauchamp",
     name: "Beauchamp",
-    sector: "Industrie",
+    sector: "Industrie et sous-traitance industrielle",
     subtitle: "Transformer l’expertise industrielle en opportunités commerciales",
     figure: { value: "70", suffix: "+", text: "leads par mois, avec des campagnes ciblées par matière" },
     tags: [acquisition, digital, { label: "Branding et Vidéos", key: "branding" }],
@@ -65,8 +66,8 @@ export const projects: Project[] = [
   {
     slug: "air-ddm",
     name: "AIR DDM",
-    sector: "Prospection grands comptes",
-    subtitle: "Ouvrir le dialogue avec les décideurs des grands comptes",
+    sector: "Plateforme SaaS · Marketing par la data",
+    subtitle: "Ouvrir des espaces de discussions avec les décideurs des grands comptes",
     figure: { value: "RDV", text: "obtenus avec des décideurs de grands comptes" },
     tags: [commercial, conseil],
   },
@@ -79,30 +80,6 @@ export const projects: Project[] = [
     tags: [acquisition, digital],
   },
   {
-    slug: "bioport",
-    name: "Bioport",
-    sector: "Logistique & insertion",
-    subtitle: "Développer les opportunités commerciales d’une logistique engagée",
-    figure: { value: "400", suffix: "+", text: "contacts sélectionnés et activés, 3 RDV dès le 1er mois" },
-    tags: [commercial, conseil, digital],
-  },
-  {
-    slug: "isotac",
-    name: "Isotac",
-    sector: "Industrie · Isolants techniques",
-    subtitle: "Transformer une expertise de niche en développement commercial durable",
-    figure: { value: "1 sur 2", text: "leads apportés convertis en client" },
-    tags: [acquisition, branding, digital],
-  },
-  {
-    slug: "orrizzon",
-    name: "Orrizzon",
-    sector: "Création de marque · Sourcing",
-    subtitle: "Créer une marque pour ouvrir de nouvelles perspectives commerciales",
-    figure: { value: "360", suffix: "°", text: "du nom au site : naming, identité et site web" },
-    tags: [branding, conseil, digital],
-  },
-  {
     slug: "peektoria",
     name: "Peektoria",
     sector: "Santé · E-santé",
@@ -111,6 +88,37 @@ export const projects: Project[] = [
     tags: [conseil, branding, digital],
     soon: true,
   },
+  {
+    slug: "isotac",
+    name: "Isotac",
+    sector: "Industrie · Isolants techniques",
+    subtitle: "Développer l’acquisition d’une\nindustrie de niche",
+    figure: { value: "1 sur 2", text: "leads apportés convertis en client" },
+    tags: [acquisition, branding, digital],
+  },
+  {
+    slug: "orrizzon",
+    name: "Orrizzon",
+    sector: "Sourcing et fabrication sur mesure",
+    subtitle: "Créer une marque pour ouvrir de nouvelles perspectives commerciales",
+    figure: { value: "360", suffix: "°", text: "du nom au site : naming, identité et site web" },
+    tags: [branding, conseil, digital],
+  },
+  {
+    slug: "praneo",
+    name: "Pranéo",
+    sector: "Plateforme SaaS B2B et B2C",
+    subtitle: "Orchestrer un lancement à double enjeu, professionnels et particuliers",
+    figure: { value: "10", suffix: "+", text: "leads générés par jour grâce aux campagnes\u00a0d’acquisition" },
+    tags: [acquisition, branding, conseil, { label: "SEO / Landing page" }],
+  },
+];
+
+/** Les trois cas de l'accueil (Figma « Home page : section cas clients »). `logoWidth` en px de la maquette. */
+export const homeCases = [
+  { slug: "carpigiani", logoWidth: 192 },
+  { slug: "beauchamp", logoWidth: 339 },
+  { slug: "arkolia", logoWidth: 210 },
 ];
 
 export const caseHref = (slug: string) => `/cas-clients/${slug}`;

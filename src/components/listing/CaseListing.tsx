@@ -83,15 +83,10 @@ export default function CaseListing() {
                 <span className={styles.figureText}>{p.figure.text}</span>
               </p>
               <CaseTags tags={p.tags} className={styles.tags} />
-              {p.soon ? (
-                <p className={styles.link}>
-                  Bientôt disponible <strong>le cas {p.name}</strong>
-                </p>
-              ) : (
-                <a href={caseHref(p.slug)} className={styles.link}>
-                  Découvrez <strong>le cas {p.name}</strong>
-                </a>
-              )}
+              <p className={styles.link}>
+                {p.soon ? "Bientôt disponible" : "Découvrez"}{" "}
+                {p.soon ? <strong>le cas {p.name}</strong> : <a href={caseHref(p.slug)}>le cas {p.name}</a>}
+              </p>
             </article>
           );
         })}

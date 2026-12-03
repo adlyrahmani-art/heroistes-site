@@ -1,4 +1,5 @@
 import RichText from "@/components/RichText";
+import { expertiseHref, expertisePages } from "@/content/expertises";
 import { clean, editAttr } from "@/sanity/lib/clean";
 import { imageUrl } from "@/sanity/lib/image";
 import SwipeRow from "./SwipeRow";
@@ -8,7 +9,13 @@ import styles from "./Expertises.module.css";
 /** Carte d'expertise : sombre au repos ; au survol un voile clair monte et révèle le texte (réf. m-n.fr Manifesto). */
 function Card({ item, num, i }: { item: ExpertiseCardData; num: number; i: number }) {
   const href = clean(item.link?.href ?? "");
-  const link = item.link?.label && href ? { before: item.link.before, label: item.link.label, href } : null;
+  // Sans lien dans Sanity : la carte mène à la page de son expertise
+  const name = clean(item.title?.join(" ") ?? "").toLowerCase();
+  const page = expertisePages.find((e) => e.name.toLowerCase() === name);
+  const link =
+    item.link?.label && href
+      ? { before: item.link.before, label: item.link.label, href }
+      : page && { before: "Découvrez", label: "l’expertise", href: expertiseHref(page.slug) };
   return (
     <article
       className={styles.card}
@@ -27,11 +34,13 @@ function Card({ item, num, i }: { item: ExpertiseCardData; num: number; i: numbe
           {link && (
             <>
               {" "}
-              {link.before}{" "}
-              <a href={link.href} className={styles.link}>
-                {link.label}
-              </a>
-              .
+              <span className={styles.more}>
+                {link.before}{" "}
+                <a href={link.href} className={styles.link}>
+                  {link.label}
+                </a>
+                .
+              </span>
             </>
           )}
         </p>
