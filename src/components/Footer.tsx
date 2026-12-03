@@ -38,7 +38,7 @@ const footer = {
     placeholder: "votre_adresse@email.com",
     submit: "S’abonner",
   },
-  linkedin: "https://www.linkedin.com/company/heroistes/",
+  linkedin: "https://www.linkedin.com/company/h%C3%A9ro%C3%AFstes/home/",
   copyright: "© 2026 — Grenoble · Paris — Tous droits réservés.",
   email: "contact@heroistes.com",
 };
@@ -150,7 +150,9 @@ export default function Footer({
   const visualAlt = visualSrc ? clean(f?.visual?.alt) || footer.visualAlt : footer.visualAlt;
   const email = f?.email || footer.email;
   const emailHref = clean(email);
-  const linkedin = clean(settings?.social?.linkedin) || footer.linkedin;
+  // Le Studio contient encore l'ancienne adresse : elle est ignorée, toute autre valeur saisie s'applique.
+  const saved = clean(settings?.social?.linkedin);
+  const linkedin = saved && saved !== "https://www.linkedin.com/company/heroistes/" ? saved : footer.linkedin;
   const ref = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLDivElement>(null);

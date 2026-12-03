@@ -427,7 +427,7 @@ export const footer = {
     placeholder: "votre_adresse@email.com",
     submit: "S’abonner",
   },
-  linkedin: "https://www.linkedin.com/company/heroistes/",
+  linkedin: "https://www.linkedin.com/company/h%C3%A9ro%C3%AFstes/home/",
   copyright: "© 2026 — Grenoble · Paris — Tous droits réservés.",
   email: "contact@heroistes.com",
 };
