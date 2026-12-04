@@ -9,6 +9,10 @@
   will-change: transform;
   color: var(--turquoise);
 }
+/* Vidéo lancée : le curseur du système prend le relais (globals.css) */
+:global(html:has(video[controls]:hover)) .cursor {
+  visibility: hidden;
+}
 
 /* Anneau, centré sur la position ; transitions reprises de m-n.fr (0,6 s). Toujours en contour :
    il ne recouvre jamais le contenu. */

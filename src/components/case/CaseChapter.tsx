@@ -4,6 +4,7 @@ import { clean, editAttr } from "@/sanity/lib/clean";
 import { imageUrl } from "@/sanity/lib/image";
 import type { ChapterLayout } from "@/content/cases";
 import type { CaseDoc, ChapterData } from "./caseTypes";
+import CaseVideo from "./CaseVideo";
 import styles from "./Case.module.css";
 
 const IMG_H = 476; // hauteur des images de chapitre à 1920
@@ -73,12 +74,16 @@ export default function CaseChapter({ chapter, doc, layout }: { chapter: Chapter
         {src && (
           <figure
             className={styles.figure}
-            style={{ aspectRatio: `${ratio}` }}
+            style={{ aspectRatio: `${ratio}`, ...(local && { "--fig-h": local.h }) } as CSSProperties}
             data-in
             data-sanity={editAttr(doc, `chapters[_key=="${key}"].image`)}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={src} alt={local?.alt ?? clean(chapter.image?.alt) ?? ""} loading="lazy" />
+            {local?.video ? (
+              <CaseVideo src={local.video} poster={src} label={local.alt} />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={src} alt={local?.alt ?? clean(chapter.image?.alt) ?? ""} loading="lazy" />
+            )}
           </figure>
         )}
       </div>

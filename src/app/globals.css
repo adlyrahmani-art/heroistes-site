@@ -250,6 +250,10 @@ html.lenis body {
 .has-cursor * {
   cursor: none !important;
 }
+/* Vidéo lancée : curseur du système. En plein écran le navigateur n'affiche que la vidéo, pas le point turquoise. */
+.has-cursor video[controls] {
+  cursor: auto !important;
+}
 .has-cursor :is(input, textarea, select, [contenteditable="true"]) {
   cursor: auto !important;
 }

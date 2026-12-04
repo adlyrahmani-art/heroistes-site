@@ -116,8 +116,11 @@ export type CaseExtras = {
   endGap?: number;
 };
 
-/** Image locale (public/), avec ses dimensions dans la maquette 1920. */
-export type CaseImage = { src: string; alt: string; w: number; h: number };
+/**
+ * Image locale (public/), avec ses dimensions dans la maquette 1920.
+ * `video` : fichier lu au clic ; l'image devient sa vignette, et `alt` décrit la vidéo.
+ */
+export type CaseImage = { src: string; alt: string; w: number; h: number; video?: string };
 
 /** Lien souligné. Sans adresse : affiché mais pas encore cliquable (URL à fournir). */
 export type CaseLink = { label: string; href?: string };

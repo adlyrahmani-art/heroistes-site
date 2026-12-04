@@ -151,7 +151,7 @@
   grid-row: 1;
   grid-column: 2;
   justify-self: start;
-  height: calc(476 * var(--u));
+  height: calc(var(--fig-h, 476) * var(--u));
   max-width: 100%;
   margin: calc(var(--fig-gap, 70) * var(--u)) 0 0;
   overflow: hidden;
@@ -290,6 +290,12 @@
   }
   .figure img {
     height: auto;
+  }
+  .figure:has(video) {
+    align-self: stretch;
+  }
+  .figure:has(video) img {
+    height: 100%;
   }
   .blocks .h2 > span {
     white-space: normal;

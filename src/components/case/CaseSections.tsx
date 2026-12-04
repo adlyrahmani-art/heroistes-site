@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import RichText from "@/components/RichText";
 import type { CaseImage, CaseLink, CasePart, CaseSection } from "@/content/cases";
 import CaseCycle from "./CaseCycle";
+import CaseVideo from "./CaseVideo";
 import base from "./Case.module.css";
 import styles from "./CaseSections.module.css";
 
@@ -40,8 +41,12 @@ function More({ link }: { link: CaseLink }) {
 function Picture({ image, className }: { image: CaseImage; className: string }) {
   return (
     <figure className={className} style={vars({ "--w": image.w, "--h": image.h })} data-in>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={image.src} alt={image.alt} width={image.w} height={image.h} loading="lazy" />
+      {image.video ? (
+        <CaseVideo src={image.video} poster={image.src} label={image.alt} />
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={image.src} alt={image.alt} width={image.w} height={image.h} loading="lazy" />
+      )}
     </figure>
   );
 }

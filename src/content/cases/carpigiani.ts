@@ -4,7 +4,19 @@ import type { CaseExtras } from "./types";
 export const carpigiani: CaseExtras = {
   // Espacements des chapitres calés sur la maquette « Cas 2 _ Carpigiani détails » (px à 1920)
   chapters: [
-    { gap: 130, colsGap: 79, imageGap: 10, blockGap: 58 },
+    {
+      gap: 130,
+      colsGap: 79,
+      imageGap: 10,
+      blockGap: 58,
+      image: {
+        src: "/images/cases/carpigiani-video.jpg",
+        video: "/videos/carpigiani.mp4",
+        alt: "la maison Nardone et Carpigiani, une histoire de famille",
+        w: 655,
+        h: 369,
+      },
+    },
     {
       gap: 92,
       colsGap: 83,

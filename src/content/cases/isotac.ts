@@ -2,7 +2,7 @@ import type { StaticCase } from "./types";
 
 const img = (name: string) => `/images/cases/isotac-${name}.jpg`;
 
-/** Maquettes « Cas 7 _ Isotac », « details » et « CTA Final ». Vidéo : seule la vignette est fournie. */
+/** Maquettes « Cas 7 _ Isotac », « details » et « CTA Final ». */
 export const isotac: StaticCase = {
   name: "Isotac",
   seo: {
@@ -63,7 +63,7 @@ export const isotac: StaticCase = {
           gap: 79,
           side: "left",
           width: 610,
-          image: { src: img("video"), alt: "Extrait d’une vidéo : une main découpe une matière au scalpel", w: 670, h: 345 },
+          image: { src: img("video"), video: "/videos/isotac.mp4", alt: "le savoir-faire d’Isotac, de la découpe au contrôle des pièces", w: 670, h: 377 },
           title: ["Des vidéos pour rendre", "le savoir-faire visible"],
           text: "L’accompagnement d’Héroïstes comprend également la réalisation de vidéos destinées aux salons et au futur site internet.\nCes contenus donnent à voir l’activité d’Isotac et soutiennent la présentation de son expertise auprès des prospects.\nIls créent une continuité entre la découverte de l’entreprise sur un événement professionnel et sa présentation en ligne.",
         },
