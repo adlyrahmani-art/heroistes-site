@@ -366,11 +366,11 @@
   transition: color var(--dur-m);
 }
 @media (hover: hover) {
-  article:has(a:hover) .photo img {
+  .cards article:has(a:hover) .photo img {
     scale: 1.04;
     filter: brightness(1.2);
   }
-  article:has(a:hover) :is(h3, .link a) {
+  .cards article:has(a:hover) :is(h3, .link a) {
     color: var(--turquoise);
   }
 }

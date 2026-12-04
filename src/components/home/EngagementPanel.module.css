@@ -29,11 +29,11 @@
   transition: transform var(--dur-xl) var(--ease-overlay);
 }
 
-/* Mot fantôme géant, en parallaxe, en voile translucide par-dessus la photo */
+/* Mot fantôme géant, en parallaxe, derrière la photo pour qu'elle se voie en entier */
 .ghost {
   position: absolute;
   top: calc(560 * var(--uy));
-  z-index: 3;
+  z-index: 1;
   opacity: 0.55;
   font-family: var(--font-display);
   text-transform: uppercase;

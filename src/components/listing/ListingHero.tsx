@@ -11,7 +11,6 @@ export default function ListingHero() {
       <img className={styles.heroBg} src="/images/cases/listing-hero.jpg" alt="" width={2560} height={1200} fetchPriority="high" />
       <span className={styles.axis} aria-hidden="true" />
       <div className={styles.heroHead}>
-        <p className={`${styles.eyebrow} ${styles.fade}`}>02. Cas clients</p>
         <h1 id="listing-title" className={styles.h1}>
           {["Nos cas", "clients."].map((l, i) => (
             <span key={l} className={styles.ln}>
