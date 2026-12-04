@@ -141,9 +141,7 @@
 /* Mobile et tablette portrait : une colonne, trait central masqué */
 @media (max-width: 1024px) {
   .hero {
-    min-height: 100svh;
-    display: flex;
-    align-items: flex-end;
+    min-height: 0;
     padding-bottom: var(--section-y);
   }
   .axis {
@@ -151,7 +149,8 @@
   }
   .col {
     width: 100%;
-    padding: 120px var(--gut) 0;
+    /* même départ que « Cas clients » et « L’agence » */
+    padding: 136px var(--gut) 0;
   }
   .hero::after {
     background: linear-gradient(to bottom, rgba(14, 14, 14, 0.2), rgba(14, 14, 14, 0.6));

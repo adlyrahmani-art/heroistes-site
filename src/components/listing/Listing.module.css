@@ -428,11 +428,10 @@
 @media (max-width: 1024px) {
   .hero {
     height: auto;
-    min-height: 100svh;
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
-    padding: 120px var(--gut) var(--section-y);
+    /* même départ que la page « L’agence » */
+    padding: 136px var(--gut) var(--section-y);
   }
   .hero .axis,
   .cards .axis {
