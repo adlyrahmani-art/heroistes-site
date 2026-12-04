@@ -123,7 +123,7 @@ export const bioport: StaticCase = {
           type: "wide",
           gap: 63,
           image: { src: img("page"), alt: "Un conducteur de camion devant son véhicule, photo en noir et blanc", w: 1325, h: 476 },
-          link: { label: "Découvrir la page créée pour Bioport" },
+          link: { label: "Découvrir la page créée pour Bioport", href: "https://discutons.bioport-logistique.com/" },
         },
       ],
     },
