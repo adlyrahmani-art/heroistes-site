@@ -34,7 +34,6 @@ const footer = {
   baseline: "Héros du R.O.I",
   newsletter: {
     title: "Restez informé",
-    text: "Recevez des conseils en design, les mises à jour de nos projets et nos dernières actualités directement dans votre boîte mail.",
     placeholder: "votre_adresse@email.com",
     submit: "S’abonner",
   },
@@ -259,7 +258,6 @@ export default function Footer({
           <form className={styles.newsletter} onSubmit={(e) => e.preventDefault()}>
             {/* [À brancher] inscription newsletter (outil d'e-mailing à définir) */}
             <h3 className={styles.newsTitle}>{f?.newsletterTitle || footer.newsletter.title}</h3>
-            <p className={styles.newsText}>{f?.newsletterText || footer.newsletter.text}</p>
             <label className="visually-hidden" htmlFor="news-email">
               Votre adresse e-mail
             </label>

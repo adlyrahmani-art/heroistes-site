@@ -371,19 +371,33 @@
   text-transform: uppercase;
   transition: color var(--dur-m);
 }
-/* Seul le nom du cas est cliquable ; zone agrandie sans bouger le texte */
-.link a {
-  position: relative;
-}
+/* Toute la carte (photo et textes) mène au cas : le lien couvre .card */
 .link a::after {
   content: "";
   position: absolute;
-  inset: -4px -8px -14px;
+  inset: 0;
 }
-.link a:hover {
-  color: var(--turquoise);
+.photo img {
+  transition:
+    scale 0.9s var(--ease-reveal),
+    filter 0.9s var(--ease-reveal);
+}
+.name {
+  transition: color var(--dur-m);
+}
+@media (hover: hover) {
+  .card:has(a:hover) .photo img {
+    scale: 1.04;
+    filter: brightness(1.2);
+  }
+  .card:has(a:hover) :is(.name, .link a) {
+    color: var(--turquoise);
+  }
 }
 .link a:focus-visible {
+  outline: none;
+}
+.link a:focus-visible::after {
   outline: 2px solid var(--turquoise);
   outline-offset: 6px;
 }

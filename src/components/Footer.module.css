@@ -132,11 +132,6 @@
   line-height: 1;
   letter-spacing: -0.02em;
 }
-.newsText {
-  margin-top: calc(16 * var(--u));
-  font-size: max(13px, calc(16.5 * var(--u)));
-  line-height: 1.45;
-}
 .newsletter .input {
   margin-top: calc(30 * var(--u));
 }

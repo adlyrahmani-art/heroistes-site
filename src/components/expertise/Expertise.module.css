@@ -292,6 +292,7 @@
   padding-top: calc(64 * var(--u));
 }
 .cards article {
+  position: relative;
   padding-bottom: calc(40 * var(--u));
   border-bottom: 1px solid rgba(255, 255, 255, 0.15);
 }
@@ -342,7 +343,6 @@
 }
 .link strong,
 .link a {
-  position: relative;
   display: block;
   width: fit-content;
   color: rgba(255, 255, 255, 0.85);
@@ -351,16 +351,33 @@
   text-transform: uppercase;
   transition: color var(--dur-m);
 }
-/* Seul le nom du cas est cliquable ; zone agrandie sans bouger le texte */
+/* Toute la carte (photo et textes) mène au cas : le lien couvre article */
 .link a::after {
   content: "";
   position: absolute;
-  inset: -4px -8px -14px;
+  inset: 0;
 }
-.link a:hover {
-  color: var(--turquoise);
+.photo img {
+  transition:
+    scale 0.9s var(--ease-reveal),
+    filter 0.9s var(--ease-reveal);
+}
+.cards h3 {
+  transition: color var(--dur-m);
+}
+@media (hover: hover) {
+  article:has(a:hover) .photo img {
+    scale: 1.04;
+    filter: brightness(1.2);
+  }
+  article:has(a:hover) :is(h3, .link a) {
+    color: var(--turquoise);
+  }
 }
 .link a:focus-visible {
+  outline: none;
+}
+.link a:focus-visible::after {
   outline: 2px solid var(--turquoise);
   outline-offset: 6px;
 }

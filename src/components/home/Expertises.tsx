@@ -8,20 +8,16 @@ import styles from "./Expertises.module.css";
 
 /** Carte d'expertise : sombre au repos ; au survol un voile clair monte et révèle le texte (réf. m-n.fr Manifesto). */
 function Card({ item, num, i }: { item: ExpertiseCardData; num: number; i: number }) {
-  const href = clean(item.link?.href ?? "");
-  // Sans lien dans Sanity : la carte mène à la page de son expertise
+  // Toute la carte mène à la page de l'expertise (ou au lien saisi dans Sanity)
   const name = clean(item.title?.join(" ") ?? "").toLowerCase();
   const page = expertisePages.find((e) => e.name.toLowerCase() === name);
-  const link =
-    item.link?.label && href
-      ? { before: item.link.before, label: item.link.label, href }
-      : page && { before: "Découvrez", label: "l’expertise", href: expertiseHref(page.slug) };
+  const href = clean(item.link?.href ?? "") || (page && expertiseHref(page.slug));
   return (
     <article
       className={styles.card}
       style={{ "--i": i } as React.CSSProperties}
       data-cursor="card"
-      tabIndex={link ? undefined : 0}
+      tabIndex={href ? undefined : 0}
       aria-labelledby={`exp-${num}`}
     >
       <span className={styles.num} aria-hidden="true">
@@ -31,18 +27,6 @@ function Card({ item, num, i }: { item: ExpertiseCardData; num: number; i: numbe
         <p>
           <strong>{item.lead}</strong>
           {item.text && <> {item.text}</>}
-          {link && (
-            <>
-              {" "}
-              <span className={styles.more}>
-                {link.before}{" "}
-                <a href={link.href} className={styles.link}>
-                  {link.label}
-                </a>
-                .
-              </span>
-            </>
-          )}
         </p>
       </div>
       <h3 id={`exp-${num}`} className={styles.cardTitle}>
@@ -50,6 +34,7 @@ function Card({ item, num, i }: { item: ExpertiseCardData; num: number; i: numbe
           <span key={k}>{l}</span>
         ))}
       </h3>
+      {href && <a href={href} className={styles.link} aria-labelledby={`exp-${num}`} />}
     </article>
   );
 }
