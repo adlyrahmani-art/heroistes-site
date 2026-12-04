@@ -79,9 +79,6 @@ export default function Besoins({ besoins, doc }: { besoins: BesoinsData; doc: H
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     {img && <img src={img} alt="" width={845} height={387} loading="lazy" />}
                   </div>
-                  <a href={clean(b.href ?? "#")} className={`btn ${styles.cta}`}>
-                    Découvrez l’offre<span className="visually-hidden"> {b.offer}</span>
-                  </a>
                 </div>
               </div>
             </li>
