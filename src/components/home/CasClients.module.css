@@ -13,7 +13,7 @@
   min-height: 560px;
   overflow: clip;
   /* Secours sans WebGL : la même image, fixe */
-  background: url("/images/b2b-bg.jpg") right top / cover no-repeat #efefef;
+  background: url("/images/b2b-bg.webp") right top / cover no-repeat #efefef;
   isolation: isolate;
   color: var(--encre);
 }

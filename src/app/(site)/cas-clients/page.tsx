@@ -8,7 +8,7 @@ import ListingHero from "@/components/listing/ListingHero";
 const title = "Cas clients B2B : nos projets et leurs résultats | Héroïstes";
 const description =
   "Acquisition, développement commercial, marque et digital : découvrez les projets B2B menés par Héroïstes, l’enjeu de chaque client et les résultats obtenus.";
-const images = [{ url: "/images/cases/listing-hero.jpg", width: 2560, height: 1200, alt: "Cas clients Héroïstes" }];
+const images = [{ url: "/images/cases/listing-hero.webp", width: 2560, height: 1200, alt: "Cas clients Héroïstes" }];
 
 export const metadata: Metadata = {
   title,

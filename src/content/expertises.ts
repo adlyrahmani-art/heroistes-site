@@ -3,7 +3,7 @@
  * Textes : « \n » = retour à la ligne, ** ** = passage en turquoise.
  */
 export type Expertise = {
-  /** Adresse de la page, et nom des images : /images/expertises/{slug}.jpg et {slug}-detail.jpg */
+  /** Adresse de la page, et nom des images : /images/expertises/{slug}.webp et {slug}-detail.webp */
   slug: string;
   name: string;
   /** Titre sur deux lignes, plus petit. */

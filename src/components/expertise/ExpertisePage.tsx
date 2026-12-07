@@ -41,7 +41,7 @@ export default function ExpertisePage({ slug }: { slug: string }) {
 
         <div className={`${styles.visual} ${e.shaded ? styles.shaded : ""} ${e.longTitle ? styles.lower : ""}`} style={{ "--name": e.nameSize } as CSSProperties}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/images/expertises/${slug}.jpg`} alt="" width={1664} height={860} fetchPriority="high" />
+          <img src={`/images/expertises/${slug}.webp`} alt="" width={1664} height={860} fetchPriority="high" />
           {/* Noms défilants, raccourcis à la souris ; les onglets portent déjà ces liens au clavier et aux lecteurs d'écran */}
           <div className={styles.names} aria-hidden="true">
             <span className={styles.sizer}>{e.name}</span>
@@ -69,7 +69,7 @@ export default function ExpertisePage({ slug }: { slug: string }) {
 
         <div className={styles.duo}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/images/expertises/${slug}-detail.jpg`} alt="" width={620} height={780} loading="lazy" data-in />
+          <img src={`/images/expertises/${slug}-detail.webp`} alt="" width={620} height={780} loading="lazy" data-in />
           <p data-in>{fr(e.text)}</p>
         </div>
 
@@ -98,7 +98,7 @@ export default function ExpertisePage({ slug }: { slug: string }) {
               <article key={p.slug} data-in>
                 <div className={styles.photo}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/images/cases/card-${p.slug}.jpg`} alt="" width={780} height={500} loading="lazy" />
+                  <img src={`/images/cases/card-${p.slug}.webp`} alt="" width={780} height={500} loading="lazy" />
                   <p>{p.sector}</p>
                 </div>
                 <h3>{p.name}</h3>

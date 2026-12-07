@@ -316,7 +316,7 @@
 .privacy {
   margin: calc(-14 * var(--u)) 0 0 calc(33 * var(--u));
   font-size: max(11px, calc(13 * var(--u)));
-  color: #6e6e6e;
+  color: #595959; /* contraste AA sur le fond clair */;
 }
 .privacy a {
   text-decoration: underline;

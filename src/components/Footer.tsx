@@ -28,7 +28,7 @@ const footer = {
     text: "Vos données servent uniquement à vous recontacter au sujet de votre demande.",
     link: { label: "Politique de confidentialité", href: "/politique-de-confidentialite/" },
   },
-  visual: "/images/footer-visuel.jpg",
+  visual: "/images/footer-visuel.webp",
   visualAlt: "Personne tenant un skateboard en ville, à côté du symbole Héroïstes",
   brand: "Héroïstes",
   baseline: "Héros du R.O.I",

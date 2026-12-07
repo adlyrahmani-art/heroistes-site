@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import styles from "./Listing.module.css";
+import { softwareGL } from "@/lib/idle";
 
 const vertex = `attribute vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }`;
 
@@ -62,7 +63,8 @@ export default function Dust() {
   useEffect(() => {
     const canvas = ref.current!;
     const section = canvas.parentElement!;
-    const gl = canvas.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" });
+    if (softwareGL()) return; // sans carte graphique : pas de poussière animée
+    const gl = canvas.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power", failIfMajorPerformanceCaveat: true });
     if (!gl) return;
 
     const program = gl.createProgram()!;

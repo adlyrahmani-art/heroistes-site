@@ -62,7 +62,7 @@ export default function CaseListing() {
             <article key={p.slug} className={`${styles.card} ${rank % 2 === 1 ? styles.even : ""}`} hidden={rank < 0} data-in>
               <div className={styles.photo}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/images/cases/card-${p.slug}.jpg`} alt="" width={780} height={500} loading={i < 2 ? "eager" : "lazy"} />
+                <img src={`/images/cases/card-${p.slug}.webp`} alt="" width={780} height={500} loading={i < 2 ? "eager" : "lazy"} />
                 <p className={styles.sector}>{p.sector}</p>
               </div>
               <p className={styles.rank} aria-hidden="true">

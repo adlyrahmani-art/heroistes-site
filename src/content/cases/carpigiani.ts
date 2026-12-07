@@ -10,7 +10,7 @@ export const carpigiani: CaseExtras = {
       imageGap: 10,
       blockGap: 58,
       image: {
-        src: "/images/cases/carpigiani-video.jpg",
+        src: "/images/cases/carpigiani-video.webp",
         video: "/videos/carpigiani.mp4",
         alt: "la maison Nardone et Carpigiani, une histoire de famille",
         w: 655,
@@ -23,7 +23,7 @@ export const carpigiani: CaseExtras = {
       blockGap: 49,
       blockWidths: [610, 565],
       image: {
-        src: "/images/cases/carpigiani-hub.jpg",
+        src: "/images/cases/carpigiani-hub.webp",
         alt: "Le hub des offres Carpigiani sur ordinateur, tablette et téléphone",
         w: 663,
         h: 476,
@@ -49,7 +49,7 @@ export const carpigiani: CaseExtras = {
     barWidth: 721,
     summary:
       "À l’issue de ces six mois, Carpigiani France a renouvelé sa confiance à Héroïstes en lui confiant ses campagnes de fin d’année ainsi que l’ensemble de son dispositif digital pour 2027.",
-    background: "/images/cases/case-results-bg.jpg",
+    background: "/images/cases/case-results-bg.webp",
   },
   cta: {
     title: [
@@ -61,6 +61,6 @@ export const carpigiani: CaseExtras = {
       "vos équipes commerciales, du premier contact à la maturation des prospects.",
     ],
     button: { label: "Parlons de vos objectifs d’acquisition", href: "#contact" },
-    background: "/images/cases/case-cta-bg.jpg",
+    background: "/images/cases/case-cta-bg.webp",
   },
 };

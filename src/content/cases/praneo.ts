@@ -23,7 +23,7 @@ export const praneo: CaseExtras = {
     ],
     summary:
       "Au-delà de ces premiers volumes, Pranéo dispose d’un dispositif qui relie contenus, acquisition payante et mesure des conversions pour accompagner son développement.",
-    background: "/images/cases/case-results-bg.jpg",
+    background: "/images/cases/case-results-bg.webp",
   },
   cta: {
     title: [
@@ -37,6 +37,6 @@ export const praneo: CaseExtras = {
     bar: true,
     text: "Un échange est nécessaire pour identifier vos publics prioritaires et les premières étapes de votre acquisition.",
     button: { label: "Parlons de votre lancement", href: "#contact" },
-    background: "/images/cases/praneo-cta-bg.jpg",
+    background: "/images/cases/praneo-cta-bg.webp",
   },
 };

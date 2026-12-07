@@ -1,6 +1,6 @@
 import type { StaticCase } from "./types";
 
-const img = (name: string) => `/images/cases/peektoria-${name}.jpg`;
+const img = (name: string) => `/images/cases/peektoria-${name}.webp`;
 
 /** Maquettes « Cas 9 _ Peektoria », « details » et « CTA Final ». */
 export const peektoria: StaticCase = {
@@ -142,6 +142,6 @@ export const peektoria: StaticCase = {
     ],
     subtitleGap: 64,
     button: { label: "Parlons de votre stratégie digitale et d’acquisition", href: "#contact" },
-    background: "/images/cases/case-cta-bg.jpg",
+    background: "/images/cases/case-cta-bg.webp",
   },
 };

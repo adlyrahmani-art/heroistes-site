@@ -20,7 +20,7 @@ export const beauchamp: CaseExtras = {
     statSize: 94,
     barWidth: 721,
     summary: "Accompagnement transverse et annuel",
-    background: "/images/cases/case-results-bg.jpg",
+    background: "/images/cases/case-results-bg.webp",
     place: { height: 597, title: 101, bar: 424, side: 138, textShift: -16, left: 994, cols: [296, 247], summary: 383 },
   },
   cta: {
@@ -33,6 +33,6 @@ export const beauchamp: CaseExtras = {
       "campagnes capables de soutenir votre développement commercial.",
     ],
     button: { label: "Parlons de vos objectifs d’acquisition", href: "#contact" },
-    background: "/images/cases/case-cta-bg.jpg",
+    background: "/images/cases/case-cta-bg.webp",
   },
 };

@@ -9,7 +9,7 @@ import styles from "./HeroPanel.module.css";
 const delay = (i: number) => ({ "--i": i }) as CSSProperties;
 
 // Photo de fond statique (maquette « Section1 -Header - Piste 1 Le héros dans la foule ») : prime sur l'image Sanity.
-const photo = "/images/hero-bg.jpg";
+const photo = "/images/hero-bg.webp";
 
 /** Lame 01 · Hero (maquette « Section1 -Header - Piste 1 Le héros dans la foule »). */
 export default function HeroPanel({ hero }: { hero: HeroData }) {

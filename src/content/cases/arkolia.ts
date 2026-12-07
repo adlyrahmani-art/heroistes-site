@@ -1,6 +1,6 @@
 import type { StaticCase } from "./types";
 
-const img = (name: string) => `/images/cases/arkolia-${name}.jpg`;
+const img = (name: string) => `/images/cases/arkolia-${name}.webp`;
 
 /** Maquettes « Cas 5 _ Arkolia », « details » et « CTA Final ». Liens des quatre parcours : URL à fournir. */
 export const arkolia: StaticCase = {
@@ -28,7 +28,7 @@ export const arkolia: StaticCase = {
     ],
     statSize: 94,
     barWidth: 721,
-    background: "/images/cases/case-results-bg.jpg",
+    background: "/images/cases/case-results-bg.webp",
     place: { height: 768, titleSize: 65, titleLine: 77, title: 215, bar: 527, side: 254, left: 996, cols: [311, 232] },
   },
   intro: {
@@ -210,6 +210,6 @@ export const arkolia: StaticCase = {
       "Héroïstes vous accompagne de la stratégie aux parcours digitaux, avec un pilotage continu au service de votre acquisition B2B.",
     ],
     button: { label: "Parlons de vos objectifs d’acquisition", href: "#contact" },
-    background: "/images/cases/case-cta-bg.jpg",
+    background: "/images/cases/case-cta-bg.webp",
   },
 };

@@ -7,12 +7,12 @@ import styles from "./EngagementPanel.module.css";
 
 /** Photos de la banque d'images Figma (C-02 et D-02, en portrait, ont un décor prolongé sur les côtés pour montrer la photo entière), à la place de celles du Studio (à y reporter une fois le site validé). */
 const photos: Record<string, { src: string; alt: string }> = {
-  "engagement-1": { src: "/images/engagements/mission-entiere.jpg", alt: "Deux associés en manteau, de dos, avancent côte à côte dans la ville" },
-  "engagement-2": { src: "/images/engagements/moyens.jpg", alt: "Une main tient un chronomètre, un coureur s’élance sur la piste" },
-  "engagement-3": { src: "/images/engagements/conseil.jpg", alt: "Joueur d’échecs concentré sur son coup, dans un parc animé" },
-  "engagement-4": { src: "/images/engagements/valeurs.jpg", alt: "Un commerçant lève le rideau de sa boutique, au petit matin" },
-  "engagement-5": { src: "/images/engagements/experience.jpg", alt: "Mains d’un boxeur entourées de bandages usés" },
-  "engagement-6": { src: "/images/engagements/resultat.jpg", alt: "Un coureur franchit la ligne d’arrivée, bras ouverts" },
+  "engagement-1": { src: "/images/engagements/mission-entiere.webp", alt: "Deux associés en manteau, de dos, avancent côte à côte dans la ville" },
+  "engagement-2": { src: "/images/engagements/moyens.webp", alt: "Une main tient un chronomètre, un coureur s’élance sur la piste" },
+  "engagement-3": { src: "/images/engagements/conseil.webp", alt: "Joueur d’échecs concentré sur son coup, dans un parc animé" },
+  "engagement-4": { src: "/images/engagements/valeurs.webp", alt: "Un commerçant lève le rideau de sa boutique, au petit matin" },
+  "engagement-5": { src: "/images/engagements/experience.webp", alt: "Mains d’un boxeur entourées de bandages usés" },
+  "engagement-6": { src: "/images/engagements/resultat.webp", alt: "Un coureur franchit la ligne d’arrivée, bras ouverts" },
 };
 
 /** Lame d'un engagement (maquettes Section2-1*) : titre d'un côté de la ligne centrale, texte et photo de l'autre. */

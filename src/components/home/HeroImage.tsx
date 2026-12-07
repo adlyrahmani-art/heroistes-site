@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import * as THREE from "three";
+import type * as THREE from "three";
+import { liteGraphics, onIdle, softwareGL } from "@/lib/idle";
 
 // Effet au survol inspiré de philos.site : autour du curseur, la photo s'éclaire,
 // des ondes concentriques la déforment et les canaux RVB se décalent ; grain animé partout.
@@ -112,116 +113,137 @@ export default function HeroImage({ src, maskSrc, className }: { src: string; ma
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const canvas = canvasRef.current!;
-    const host = canvas.parentElement!;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // three.js n'est chargé qu'une fois la page affichée et le navigateur au repos
+    let dispose: (() => void) | void;
+    let dead = false;
+    const setup = (THREE: typeof import("three")) => {
+      const canvas = canvasRef.current!;
+      const host = canvas.parentElement!;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    let renderer: THREE.WebGLRenderer;
-    try {
-      renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false });
-    } catch {
-      return; // pas de WebGL : on garde le fond CSS
-    }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+      let renderer: THREE.WebGLRenderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, failIfMajorPerformanceCaveat: true });
+      } catch {
+        return; // pas de WebGL, ou WebGL sans carte graphique (lent) : on garde le fond CSS
+      }
+      const lite = liteGraphics();
+      renderer.setPixelRatio(lite ? 1 : Math.min(window.devicePixelRatio, 1.5));
 
-    const uniforms = {
-      uMap: { value: null as THREE.Texture | null },
-      uMask: { value: null as THREE.Texture | null },
-      uFlow: { value: 0 },
-      uImageRes: { value: new THREE.Vector2(1920, 1080) },
-      uPlaneRes: { value: new THREE.Vector2(1, 1) },
-      uMouse: { value: new THREE.Vector2(0.75, 0.5) },
-      uTime: { value: 0 },
-      uHover: { value: 0 },
-      uSpeed: { value: 0 },
-    };
-    const scene = new THREE.Scene();
-    const camera = new THREE.Camera();
-    const geometry = new THREE.PlaneGeometry(2, 2);
-    const material = new THREE.ShaderMaterial({ vertexShader, fragmentShader, uniforms });
-    scene.add(new THREE.Mesh(geometry, material));
+      const uniforms = {
+        uMap: { value: null as THREE.Texture | null },
+        uMask: { value: null as THREE.Texture | null },
+        uFlow: { value: 0 },
+        uImageRes: { value: new THREE.Vector2(1920, 1080) },
+        uPlaneRes: { value: new THREE.Vector2(1, 1) },
+        uMouse: { value: new THREE.Vector2(0.75, 0.5) },
+        uTime: { value: 0 },
+        uHover: { value: 0 },
+        uSpeed: { value: 0 },
+      };
+      const scene = new THREE.Scene();
+      const camera = new THREE.Camera();
+      const geometry = new THREE.PlaneGeometry(2, 2);
+      const material = new THREE.ShaderMaterial({ vertexShader, fragmentShader, uniforms });
+      scene.add(new THREE.Mesh(geometry, material));
 
-    let texture: THREE.Texture | null = null;
-    new THREE.TextureLoader().load(src, (t) => {
-      t.colorSpace = THREE.NoColorSpace;
-      t.minFilter = THREE.LinearFilter;
-      texture = t;
-      uniforms.uMap.value = t;
-      uniforms.uImageRes.value.set(t.image.width, t.image.height);
-      canvas.style.opacity = "1";
-    });
-
-    let mask: THREE.Texture | null = null;
-    if (maskSrc) {
-      new THREE.TextureLoader().load(maskSrc, (t) => {
+      let texture: THREE.Texture | null = null;
+      new THREE.TextureLoader().load(src, (t) => {
         t.colorSpace = THREE.NoColorSpace;
         t.minFilter = THREE.LinearFilter;
-        mask = t;
-        uniforms.uMask.value = t;
+        texture = t;
+        uniforms.uMap.value = t;
+        uniforms.uImageRes.value.set(t.image.width, t.image.height);
+        canvas.style.opacity = "1";
       });
-    }
 
-    const resize = () => {
-      const { width, height } = canvas.getBoundingClientRect();
-      renderer.setSize(width, height, false);
-      uniforms.uPlaneRes.value.set(width, height);
+      let mask: THREE.Texture | null = null;
+      if (maskSrc) {
+        new THREE.TextureLoader().load(maskSrc, (t) => {
+          t.colorSpace = THREE.NoColorSpace;
+          t.minFilter = THREE.LinearFilter;
+          mask = t;
+          uniforms.uMask.value = t;
+        });
+      }
+
+      const resize = () => {
+        const { width, height } = canvas.getBoundingClientRect();
+        renderer.setSize(width, height, false);
+        uniforms.uPlaneRes.value.set(width, height);
+      };
+      resize();
+      const ro = new ResizeObserver(resize);
+      ro.observe(canvas);
+
+      // Souris (repère UV : origine en bas à gauche), lissée dans la boucle
+      const target = new THREE.Vector2(0.75, 0.5);
+      let inside = false;
+      let speed = 0;
+      let last = { x: 0, y: 0 };
+      const onMove = (e: PointerEvent) => {
+        const r = canvas.getBoundingClientRect();
+        target.set((e.clientX - r.left) / r.width, 1 - (e.clientY - r.top) / r.height);
+        speed += Math.hypot(e.clientX - last.x, e.clientY - last.y) / r.width;
+        last = { x: e.clientX, y: e.clientY };
+        inside = true;
+      };
+      const onLeave = () => {
+        inside = false;
+      };
+      host.addEventListener("pointermove", onMove);
+      host.addEventListener("pointerleave", onLeave);
+
+      // Ne rend que si la photo est à l'écran
+      let visible = true;
+      const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
+      io.observe(host);
+
+      const clock = new THREE.Clock();
+      let raf = 0;
+      let acc = 0;
+      const loop = () => {
+        raf = requestAnimationFrame(loop);
+        acc += clock.getDelta();
+        // Écrans allégés : 30 images/s
+        if (!visible || !texture || (lite && acc < 0.03)) return;
+        const dt = Math.min(acc, 0.05);
+        acc = 0;
+        const k = 1 - Math.exp(-dt * 7);
+        uniforms.uTime.value += dt;
+        uniforms.uMouse.value.lerp(target, k);
+        // La foule se met en mouvement en douceur une fois le masque chargé
+        uniforms.uFlow.value += ((mask ? 1 : 0) - uniforms.uFlow.value) * (1 - Math.exp(-dt * 0.8));
+        uniforms.uHover.value += ((inside ? 1 : 0) - uniforms.uHover.value) * (1 - Math.exp(-dt * 4));
+        speed *= Math.exp(-dt * 3);
+        uniforms.uSpeed.value += (Math.min(speed, 1) - uniforms.uSpeed.value) * k;
+        renderer.render(scene, camera);
+      };
+      loop();
+
+      return () => {
+        cancelAnimationFrame(raf);
+        io.disconnect();
+        ro.disconnect();
+        host.removeEventListener("pointermove", onMove);
+        host.removeEventListener("pointerleave", onLeave);
+        texture?.dispose();
+        mask?.dispose();
+        geometry.dispose();
+        material.dispose();
+        renderer.dispose();
+      };
     };
-    resize();
-    const ro = new ResizeObserver(resize);
-    ro.observe(canvas);
-
-    // Souris (repère UV : origine en bas à gauche), lissée dans la boucle
-    const target = new THREE.Vector2(0.75, 0.5);
-    let inside = false;
-    let speed = 0;
-    let last = { x: 0, y: 0 };
-    const onMove = (e: PointerEvent) => {
-      const r = canvas.getBoundingClientRect();
-      target.set((e.clientX - r.left) / r.width, 1 - (e.clientY - r.top) / r.height);
-      speed += Math.hypot(e.clientX - last.x, e.clientY - last.y) / r.width;
-      last = { x: e.clientX, y: e.clientY };
-      inside = true;
-    };
-    const onLeave = () => {
-      inside = false;
-    };
-    host.addEventListener("pointermove", onMove);
-    host.addEventListener("pointerleave", onLeave);
-
-    // Ne rend que si la photo est à l'écran
-    let visible = true;
-    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
-    io.observe(host);
-
-    const clock = new THREE.Clock();
-    let raf = 0;
-    const loop = () => {
-      raf = requestAnimationFrame(loop);
-      const dt = Math.min(clock.getDelta(), 0.05);
-      if (!visible || !texture) return;
-      const k = 1 - Math.exp(-dt * 7);
-      uniforms.uTime.value += dt;
-      uniforms.uMouse.value.lerp(target, k);
-      // La foule se met en mouvement en douceur une fois le masque chargé
-      uniforms.uFlow.value += ((mask ? 1 : 0) - uniforms.uFlow.value) * (1 - Math.exp(-dt * 0.8));
-      uniforms.uHover.value += ((inside ? 1 : 0) - uniforms.uHover.value) * (1 - Math.exp(-dt * 4));
-      speed *= Math.exp(-dt * 3);
-      uniforms.uSpeed.value += (Math.min(speed, 1) - uniforms.uSpeed.value) * k;
-      renderer.render(scene, camera);
-    };
-    loop();
-
+    const stop = onIdle(() => {
+      if (softwareGL()) return; // sans carte graphique : on garde l'image fixe
+      import("three").then((THREE) => {
+        if (!dead) dispose = setup(THREE);
+      });
+    });
     return () => {
-      cancelAnimationFrame(raf);
-      io.disconnect();
-      ro.disconnect();
-      host.removeEventListener("pointermove", onMove);
-      host.removeEventListener("pointerleave", onLeave);
-      texture?.dispose();
-      mask?.dispose();
-      geometry.dispose();
-      material.dispose();
-      renderer.dispose();
+      dead = true;
+      stop();
+      dispose?.();
     };
   }, [src, maskSrc]);
 

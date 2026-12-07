@@ -12,7 +12,7 @@
 .bg {
   position: absolute;
   inset: 0;
-  background: url("/images/hero-bg.jpg") right center / cover no-repeat;
+  background: url("/images/hero-bg.webp") right center / cover no-repeat;
 }
 
 /* Photo WebGL réactive au survol, en fondu par-dessus le fond CSS une fois chargée */

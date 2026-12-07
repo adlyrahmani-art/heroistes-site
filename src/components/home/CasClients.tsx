@@ -149,7 +149,7 @@ export default function CasClients({ casClients, doc }: { casClients: CasClients
       <div ref={stackRef} className={styles.stack}>
         {cases.map(({ logoWidth, ...c }) => {
           const href = caseHref(c.slug);
-          const photo = `/images/cases/home-${c.slug}.jpg`;
+          const photo = `/images/cases/home-${c.slug}.webp`;
           return (
             <div key={c.slug} className={styles.item}>
               <article id={`cas-${c.slug}`} className={styles.slide} data-slide aria-labelledby={`cas-${c.slug}-title`}>

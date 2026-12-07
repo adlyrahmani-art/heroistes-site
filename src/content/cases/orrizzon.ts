@@ -1,6 +1,6 @@
 import type { StaticCase } from "./types";
 
-const img = (name: string) => `/images/cases/orrizzon-${name}.jpg`;
+const img = (name: string) => `/images/cases/orrizzon-${name}.webp`;
 
 /** Maquettes « Cas 8 _ Orrizzon », « détails » et « CTA Final ». Lien du site : URL à fournir. */
 export const orrizzon: StaticCase = {
@@ -137,6 +137,6 @@ export const orrizzon: StaticCase = {
     titleTop: 222,
     subtitleGap: 102,
     button: { label: "Parlons de votre projet de marque", href: "#contact" },
-    background: "/images/cases/case-cta-bg.jpg",
+    background: "/images/cases/case-cta-bg.webp",
   },
 };

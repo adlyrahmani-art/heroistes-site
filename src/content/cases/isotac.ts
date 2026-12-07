@@ -1,6 +1,6 @@
 import type { StaticCase } from "./types";
 
-const img = (name: string) => `/images/cases/isotac-${name}.jpg`;
+const img = (name: string) => `/images/cases/isotac-${name}.webp`;
 
 /** Maquettes « Cas 7 _ Isotac », « details » et « CTA Final ». */
 export const isotac: StaticCase = {
@@ -29,7 +29,7 @@ export const isotac: StaticCase = {
     ],
     statSize: 94,
     barWidth: 721,
-    background: "/images/cases/case-results-bg.jpg",
+    background: "/images/cases/case-results-bg.webp",
     place: { height: 768, titleSize: 65, titleLine: 77, title: 215, bar: 477, side: 257, textShift: 10, cols: [380, 306] },
   },
   intro: {
@@ -111,6 +111,6 @@ export const isotac: StaticCase = {
     ],
     subtitleGap: 64,
     button: { label: "Parlons de votre stratégie d’acquisition B2B", href: "#contact" },
-    background: "/images/cases/case-cta-bg.jpg",
+    background: "/images/cases/case-cta-bg.webp",
   },
 };

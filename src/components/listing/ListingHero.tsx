@@ -8,7 +8,7 @@ export default function ListingHero() {
   return (
     <section className={styles.hero} data-case-hero aria-labelledby="listing-title">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className={styles.heroBg} src="/images/cases/listing-hero.jpg" alt="" width={2560} height={1200} fetchPriority="high" />
+      <img className={styles.heroBg} src="/images/cases/listing-hero.webp" alt="" width={2560} height={1200} fetchPriority="high" />
       <span className={styles.axis} aria-hidden="true" />
       <div className={styles.heroHead}>
         <h1 id="listing-title" className={styles.h1}>

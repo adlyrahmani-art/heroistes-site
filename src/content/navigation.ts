@@ -19,10 +19,11 @@ export type NavItem = {
 };
 
 export const navigation: NavItem[] = [
-  // Pas de page d'ensemble : sans lien. Sous-menu : les 5 pages Expertises (content/expertises.ts).
+  // Pas de page d'ensemble : lien vers la section de l'accueil (explorable par Google). Sous-menu : les 5 pages Expertises (content/expertises.ts).
   {
     key: "expertises",
     label: "Expertises",
+    href: "#expertises",
     pitch: "Cinq expertises réunies dans une agence 360, pour des actions qui se renforcent.",
     links: [
       { label: "Conseil", href: "/conseil" },

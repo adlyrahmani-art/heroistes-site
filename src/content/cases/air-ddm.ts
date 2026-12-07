@@ -1,6 +1,6 @@
 import type { StaticCase } from "./types";
 
-const img = (name: string) => `/images/cases/air-ddm-${name}.jpg`;
+const img = (name: string) => `/images/cases/air-ddm-${name}.webp`;
 
 /** Maquettes « Cas 4 _ AIR DDM Intro », « détails » et « CTA Final ». */
 export const airDdm: StaticCase = {
@@ -24,7 +24,7 @@ export const airDdm: StaticCase = {
     stats: [],
     statement: "Des rendez-vous\navec de grands comptes",
     barWidth: 799,
-    background: "/images/cases/case-results-bg.jpg",
+    background: "/images/cases/case-results-bg.webp",
     place: { height: 597, titleSize: 65, titleLine: 77, title: 173, bar: 365, side: 220, left: 1009 },
   },
   intro: {
@@ -112,6 +112,6 @@ export const airDdm: StaticCase = {
       "approche et rencontrer les interlocuteurs pertinents.",
     ],
     button: { label: "Parlons de vos objectifs de développement commercial", href: "#contact" },
-    background: "/images/cases/case-cta-bg.jpg",
+    background: "/images/cases/case-cta-bg.webp",
   },
 };

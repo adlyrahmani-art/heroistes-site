@@ -1,6 +1,6 @@
 import type { StaticCase } from "./types";
 
-const img = (name: string) => `/images/cases/bioport-${name}.jpg`;
+const img = (name: string) => `/images/cases/bioport-${name}.webp`;
 
 /** Maquettes « Cas 6 _ Bioport », « details » et « CTA Final ». Lien de la page créée : URL à fournir. */
 export const bioport: StaticCase = {
@@ -34,7 +34,7 @@ export const bioport: StaticCase = {
     statSize: 94,
     barWidth: 721,
     summary: "Des outils, des méthodes\net une stratégie",
-    background: "/images/cases/case-results-bg.jpg",
+    background: "/images/cases/case-results-bg.webp",
     place: { height: 768, titleSize: 92, titleLine: 108, title: 273, bar: 529, side: 254, summary: 510 },
   },
   intro: {
@@ -188,6 +188,6 @@ export const bioport: StaticCase = {
     ],
     subtitleGap: 71,
     button: { label: "Parlons de vos objectifs d’acquisition", href: "#contact" },
-    background: "/images/cases/case-cta-bg.jpg",
+    background: "/images/cases/case-cta-bg.webp",
   },
 };

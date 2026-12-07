@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import * as THREE from "three";
+import type * as THREE from "three";
+import { liteGraphics, onIdle, softwareGL } from "@/lib/idle";
 import { BLADE_LEFT, BLADE_RIGHT } from "@/components/Logo";
 
 // Fond de l'intro « Nos cas clients » (réf. labs.lusion.co/about, adapté) : le symbole Héroïstes en volume,
@@ -47,7 +48,7 @@ function inside(poly: [number, number][], x: number, y: number) {
 }
 
 /** Particules réparties dans le volume des deux lames, avec direction et retard de dispersion */
-function buildParticles(COUNT: number) {
+function buildParticles(THREE: typeof import("three"), COUNT: number) {
   const blades = [polygonFromPath(BLADE_LEFT), polygonFromPath(BLADE_RIGHT)];
   const position = new Float32Array(COUNT * 3);
   const dir = new Float32Array(COUNT * 3);
@@ -153,154 +154,176 @@ export default function LogoSmoke3D({ className }: { className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const canvas = ref.current!;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // three.js n'est chargé qu'une fois la page affichée et le navigateur au repos
+    let dispose: (() => void) | void;
+    let dead = false;
+    const setup = (THREE: typeof import("three")) => {
+      const canvas = ref.current!;
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    let renderer: THREE.WebGLRenderer;
-    try {
-      renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false });
-    } catch {
-      return;
-    }
-    const dpr = Math.min(window.devicePixelRatio, 1.5);
-    renderer.setPixelRatio(dpr);
+      let renderer: THREE.WebGLRenderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, failIfMajorPerformanceCaveat: true });
+      } catch {
+        return;
+      }
+      const lite = liteGraphics();
+      const dpr = lite ? 1 : Math.min(window.devicePixelRatio, 1.5);
+      renderer.setPixelRatio(dpr);
 
-    // ---------- Scène : le symbole en particules ----------
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x000000);
-    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
-    camera.position.set(0, 0, 6);
+      // ---------- Scène : le symbole en particules ----------
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x000000);
+      const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
+      camera.position.set(0, 0, 6);
 
-    const count = innerWidth > 1024 ? COUNT_DESKTOP : COUNT_COMPACT;
-    const geometry = buildParticles(count);
-    const material = new THREE.ShaderMaterial({
-      vertexShader: particleVertex,
-      fragmentShader: particleFragment,
-      uniforms: { uTime: { value: 0 }, uSize: { value: 6 }, uGain: { value: 0.075 * (COUNT_DESKTOP / count) } },
-      transparent: true,
-      depthTest: false,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    });
-    const logo = new THREE.Points(geometry, material);
-    logo.scale.setScalar(1.35);
-    const pivot = new THREE.Group();
-    pivot.add(logo);
-    scene.add(pivot);
-
-    // ---------- Flou et composition ----------
-    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2));
-    const quadScene = new THREE.Scene();
-    quadScene.add(quad);
-    const quadCamera = new THREE.Camera();
-
-    const rtOpts = { type: THREE.HalfFloatType, depthBuffer: false };
-    const rtScene = new THREE.WebGLRenderTarget(1, 1, rtOpts);
-    const rtA = new THREE.WebGLRenderTarget(1, 1, rtOpts);
-    const rtB = new THREE.WebGLRenderTarget(1, 1, rtOpts);
-    const rtSoft = new THREE.WebGLRenderTarget(1, 1, rtOpts);
-
-    const kawase = new THREE.ShaderMaterial({
-      vertexShader: quadVertex,
-      fragmentShader: kawaseFragment,
-      uniforms: { tMap: { value: null }, uTexel: { value: new THREE.Vector2() }, uOffset: { value: 0 } },
-    });
-    const composite = new THREE.ShaderMaterial({
-      vertexShader: quadVertex,
-      fragmentShader: compositeFragment,
-      uniforms: { tBlur: { value: null }, tSoft: { value: null } },
-    });
-
-    const resize = () => {
-      const r = canvas.getBoundingClientRect();
-      const width = Math.max(r.width, 1);
-      const height = Math.max(r.height, 1);
-      renderer.setSize(width, height, false);
-      camera.aspect = width / height;
-      camera.updateProjectionMatrix();
-      rtScene.setSize(Math.ceil(width / 2), Math.ceil(height / 2));
-      rtA.setSize(Math.ceil(width / 2), Math.ceil(height / 2));
-      rtB.setSize(Math.ceil(width / 2), Math.ceil(height / 2));
-      rtSoft.setSize(Math.ceil(width / 8), Math.ceil(height / 8));
-      // Taille des particules proportionnelle à l'écran (rendu à mi-résolution)
-      material.uniforms.uSize.value = Math.max(height / 2 / 120, 3);
-      // Le symbole se tient à droite, comme la fumée des maquettes
-      const halfW = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z * camera.aspect;
-      pivot.position.x = width > 900 ? halfW * 0.5 : halfW * 0.25;
-    };
-    resize();
-    const ro = new ResizeObserver(resize);
-    ro.observe(canvas);
-
-    const blur = (src: THREE.WebGLRenderTarget, a: THREE.WebGLRenderTarget, b: THREE.WebGLRenderTarget, offsets: number[]) => {
-      quad.material = kawase;
-      let read = src;
-      offsets.forEach((o, i) => {
-        const write = i % 2 === 0 ? a : b;
-        kawase.uniforms.tMap.value = read.texture;
-        kawase.uniforms.uTexel.value.set(1 / write.width, 1 / write.height);
-        kawase.uniforms.uOffset.value = o;
-        renderer.setRenderTarget(write);
-        renderer.render(quadScene, quadCamera);
-        read = write;
+      const count = innerWidth > 1024 ? COUNT_DESKTOP : COUNT_COMPACT;
+      const geometry = buildParticles(THREE, count);
+      const material = new THREE.ShaderMaterial({
+        vertexShader: particleVertex,
+        fragmentShader: particleFragment,
+        uniforms: { uTime: { value: 0 }, uSize: { value: 6 }, uGain: { value: 0.075 * (COUNT_DESKTOP / count) } },
+        transparent: true,
+        depthTest: false,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
       });
-      return read;
-    };
+      const logo = new THREE.Points(geometry, material);
+      logo.scale.setScalar(1.35);
+      const pivot = new THREE.Group();
+      pivot.add(logo);
+      scene.add(pivot);
 
-    // ---------- Souris (légère inclinaison) ----------
-    const mouse = new THREE.Vector2();
-    const mouseTarget = new THREE.Vector2();
-    const onMove = (e: PointerEvent) => mouseTarget.set(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5);
-    window.addEventListener("pointermove", onMove, { passive: true });
+      // ---------- Flou et composition ----------
+      const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2));
+      const quadScene = new THREE.Scene();
+      quadScene.add(quad);
+      const quadCamera = new THREE.Camera();
 
-    let visible = true;
-    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
-    io.observe(canvas);
+      const rtOpts = { type: THREE.HalfFloatType, depthBuffer: false };
+      const rtScene = new THREE.WebGLRenderTarget(1, 1, rtOpts);
+      const rtA = new THREE.WebGLRenderTarget(1, 1, rtOpts);
+      const rtB = new THREE.WebGLRenderTarget(1, 1, rtOpts);
+      const rtSoft = new THREE.WebGLRenderTarget(1, 1, rtOpts);
 
-    const render = (t: number) => {
-      mouse.lerp(mouseTarget, 0.04);
-      // Demi-tour simple (180°) à plat pendant chaque dispersion : le symbole étant symétrique,
-      // il se reconstruit à l'endroit, et la boucle est continue
-      const k = Math.min(Math.max(((t % CYCLE) - 4) / 9.5, 0), 1);
-      const turn = (Math.floor(t / CYCLE) + k * k * (3 - 2 * k)) * Math.PI;
-      pivot.rotation.set(mouse.y * 0.15, mouse.x * 0.3, turn);
-      pivot.position.y = 0.08 * Math.sin(t * 0.2);
-      material.uniforms.uTime.value = t;
+      const kawase = new THREE.ShaderMaterial({
+        vertexShader: quadVertex,
+        fragmentShader: kawaseFragment,
+        uniforms: { tMap: { value: null }, uTexel: { value: new THREE.Vector2() }, uOffset: { value: 0 } },
+      });
+      const composite = new THREE.ShaderMaterial({
+        vertexShader: quadVertex,
+        fragmentShader: compositeFragment,
+        uniforms: { tBlur: { value: null }, tSoft: { value: null } },
+      });
 
-      renderer.setRenderTarget(rtScene);
-      renderer.render(scene, camera);
-      const sharp = blur(rtScene, rtA, rtB, [0, 1, 2]);
-      const soft = blur(sharp, rtSoft, sharp === rtA ? rtB : rtA, [1, 2]);
-      composite.uniforms.tBlur.value = sharp.texture;
-      composite.uniforms.tSoft.value = soft.texture;
-      quad.material = composite;
-      renderer.setRenderTarget(null);
-      renderer.render(quadScene, quadCamera);
-    };
-
-    let raf = 0;
-    if (reduce) {
-      render(1); // logo assemblé, immobile
-    } else {
-      const clock = new THREE.Clock();
-      const loop = () => {
-        raf = requestAnimationFrame(loop);
-        if (visible) render(clock.getElapsedTime());
+      const resize = () => {
+        const r = canvas.getBoundingClientRect();
+        const width = Math.max(r.width, 1);
+        const height = Math.max(r.height, 1);
+        renderer.setSize(width, height, false);
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+        rtScene.setSize(Math.ceil(width / 2), Math.ceil(height / 2));
+        rtA.setSize(Math.ceil(width / 2), Math.ceil(height / 2));
+        rtB.setSize(Math.ceil(width / 2), Math.ceil(height / 2));
+        rtSoft.setSize(Math.ceil(width / 8), Math.ceil(height / 8));
+        // Taille des particules proportionnelle à l'écran (rendu à mi-résolution)
+        material.uniforms.uSize.value = Math.max(height / 2 / 120, 3);
+        // Le symbole se tient à droite, comme la fumée des maquettes
+        const halfW = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z * camera.aspect;
+        pivot.position.x = width > 900 ? halfW * 0.5 : halfW * 0.25;
       };
-      loop();
-    }
-    canvas.style.opacity = "1";
+      resize();
+      const ro = new ResizeObserver(resize);
+      ro.observe(canvas);
 
+      const blur = (src: THREE.WebGLRenderTarget, a: THREE.WebGLRenderTarget, b: THREE.WebGLRenderTarget, offsets: number[]) => {
+        quad.material = kawase;
+        let read = src;
+        offsets.forEach((o, i) => {
+          const write = i % 2 === 0 ? a : b;
+          kawase.uniforms.tMap.value = read.texture;
+          kawase.uniforms.uTexel.value.set(1 / write.width, 1 / write.height);
+          kawase.uniforms.uOffset.value = o;
+          renderer.setRenderTarget(write);
+          renderer.render(quadScene, quadCamera);
+          read = write;
+        });
+        return read;
+      };
+
+      // ---------- Souris (légère inclinaison) ----------
+      const mouse = new THREE.Vector2();
+      const mouseTarget = new THREE.Vector2();
+      const onMove = (e: PointerEvent) => mouseTarget.set(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5);
+      window.addEventListener("pointermove", onMove, { passive: true });
+
+      let visible = true;
+      const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
+      io.observe(canvas);
+
+      const render = (t: number) => {
+        mouse.lerp(mouseTarget, 0.04);
+        // Demi-tour simple (180°) à plat pendant chaque dispersion : le symbole étant symétrique,
+        // il se reconstruit à l'endroit, et la boucle est continue
+        const k = Math.min(Math.max(((t % CYCLE) - 4) / 9.5, 0), 1);
+        const turn = (Math.floor(t / CYCLE) + k * k * (3 - 2 * k)) * Math.PI;
+        pivot.rotation.set(mouse.y * 0.15, mouse.x * 0.3, turn);
+        pivot.position.y = 0.08 * Math.sin(t * 0.2);
+        material.uniforms.uTime.value = t;
+
+        renderer.setRenderTarget(rtScene);
+        renderer.render(scene, camera);
+        const sharp = blur(rtScene, rtA, rtB, [0, 1, 2]);
+        const soft = blur(sharp, rtSoft, sharp === rtA ? rtB : rtA, [1, 2]);
+        composite.uniforms.tBlur.value = sharp.texture;
+        composite.uniforms.tSoft.value = soft.texture;
+        quad.material = composite;
+        renderer.setRenderTarget(null);
+        renderer.render(quadScene, quadCamera);
+      };
+
+      let raf = 0;
+      if (reduce) {
+        render(1); // logo assemblé, immobile
+      } else {
+        const clock = new THREE.Clock();
+        let last = -1;
+        const loop = () => {
+          raf = requestAnimationFrame(loop);
+          const t = clock.getElapsedTime();
+          // Écrans allégés : 30 images/s
+          if (!visible || (lite && t - last < 0.03)) return;
+          last = t;
+          render(t);
+        };
+        loop();
+      }
+      canvas.style.opacity = "1";
+
+      return () => {
+        cancelAnimationFrame(raf);
+        window.removeEventListener("pointermove", onMove);
+        io.disconnect();
+        ro.disconnect();
+        geometry.dispose();
+        [material, kawase, composite].forEach((m) => m.dispose());
+        quad.geometry.dispose();
+        [rtScene, rtA, rtB, rtSoft].forEach((rt) => rt.dispose());
+        renderer.dispose();
+      };
+    };
+    const stop = onIdle(() => {
+      if (softwareGL()) return; // sans carte graphique : on garde l'image fixe
+      import("three").then((THREE) => {
+        if (!dead) dispose = setup(THREE);
+      });
+    });
     return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("pointermove", onMove);
-      io.disconnect();
-      ro.disconnect();
-      geometry.dispose();
-      [material, kawase, composite].forEach((m) => m.dispose());
-      quad.geometry.dispose();
-      [rtScene, rtA, rtB, rtSoft].forEach((rt) => rt.dispose());
-      renderer.dispose();
+      dead = true;
+      stop();
+      dispose?.();
     };
   }, []);
 
