@@ -1,45 +1,48 @@
-import { existsSync } from "node:fs";
 import { expect, test } from "vitest";
-import { expertises, getCaseExtras, getCaseNav, getStaticCase, projects, staticCaseSlugs } from "@/content/cases";
+import { ctaFromSanity, resultsFromSanity, sectionsFromSanity } from "@/components/case/fromSanity";
+import { getCaseLayout, getCaseNav, type Project } from "@/content/cases";
 
-const inPublic = (src: string) => existsSync(`public${src}`);
-
-test("projets voisins : ordre du listing, en boucle, sans les projets pas encore terminés", () => {
-  const ready = projects.filter((p) => !p.soon);
-  const n = ready.length;
-  ready.forEach((p, i) => {
-    const nav = getCaseNav(p.slug)!;
-    expect(nav.next.href).toBe(`/cas-clients/${ready[(i + 1) % n].slug}`);
-    expect(nav.prev.href).toBe(`/cas-clients/${ready[(i + n - 1) % n].slug}`);
-    expect(inPublic(nav.next.image)).toBe(true);
-  });
-  expect(getCaseNav("inconnu")).toBeUndefined();
+const project = (slug: string, soon = false): Project => ({
+  slug,
+  name: slug,
+  sector: "",
+  subtitle: "",
+  figure: { value: "", text: "" },
+  tags: [],
+  soon,
+  nav: `/${slug}.png`,
 });
 
-test("résultats : 3 chiffres au plus, suffixes « + » ou « % »", () => {
-  for (const { slug } of projects) {
-    const r = getCaseExtras(slug).results;
-    if (!r) continue;
-    expect(r.stats.length).toBeLessThanOrEqual(3);
-    expect(r.stats.length > 0 || !!r.statement).toBe(true);
-    for (const s of r.stats) expect([undefined, "+", "%"]).toContain(s.suffix);
-  }
-  expect(getCaseExtras("inconnu")).toEqual({});
+test("projets voisins : ordre de la page Cas clients, en boucle, sans les projets pas encore terminés", () => {
+  const list = [project("a"), project("b", true), project("c"), project("d")];
+  expect(getCaseNav(list, "a")).toMatchObject({ prev: { href: "/cas-clients/d" }, next: { href: "/cas-clients/c" } });
+  expect(getCaseNav(list, "c")).toMatchObject({ prev: { href: "/cas-clients/a" }, next: { href: "/cas-clients/d" } });
+  expect(getCaseNav(list, "inconnu")).toBeUndefined();
+  expect(getCaseNav([project("seul"), project("x", true)], "seul")).toBeUndefined();
 });
 
-test("chaque projet du listing a sa carte, et au moins une expertise du filtre", () => {
-  const keys = expertises.map((e) => e.key);
-  for (const p of projects) {
-    expect(inPublic(`/images/cases/card-${p.slug}.jpg`)).toBe(true);
-    expect(p.tags.some((t) => t.key && keys.includes(t.key))).toBe(true);
-  }
+test("résultats : « ≈ », suffixes et réglages du cas", () => {
+  const r = resultsFromSanity(
+    { _type: "caseResults", title: ["Les", "résultats"], stats: [{ _key: "a", _type: "caseStat", value: 30, approx: true, suffix: "+", text: "**x**" }] },
+    getCaseLayout("arkolia"),
+  )!;
+  expect(r.stats[0]).toMatchObject({ value: 30, prefix: "≈", suffix: "+" });
+  expect(r.background).toBeDefined();
+  expect(resultsFromSanity(undefined, {})).toBeUndefined();
 });
 
-test("cas rédigés dans le code : présents au listing, images existantes", () => {
-  for (const slug of staticCaseSlugs) {
-    expect(projects.some((p) => p.slug === slug)).toBe(true);
-    const srcs = JSON.stringify(getStaticCase(slug)).match(/\/images\/[^"]+/g) ?? [];
-    expect(srcs.length).toBeGreaterThan(3);
-    for (const src of srcs) expect(inPublic(src), src).toBe(true);
-  }
+test("appel à l'action : passages turquoise entre ** **", () => {
+  const c = ctaFromSanity({ _type: "caseCta", title: ["Vos **campagnes** doivent"], button: { label: "Go" } }, {})!;
+  expect(c.title[0]).toEqual([{ text: "Vos " }, { text: "campagnes", accent: true }, { text: " doivent" }]);
+  expect(c.button.href).toBe("#contact");
+});
+
+test("chapitres : réglages retrouvés par clé, valeurs par défaut sinon", () => {
+  const [s] = sectionsFromSanity(
+    [{ _key: "s1", _type: "caseSection", parts: [{ _key: "s1p1", _type: "caseText", text: "Bonjour", image: null, video: null }, { _key: "zz", _type: "caseText", text: "Ajouté", image: null, video: null }] }],
+    { sections: { s1: { gap: 12 } }, parts: { s1p1: { gap: 5, width: 600 } } },
+  ) as never as [{ gap: number; parts: { gap?: number; width?: number }[] }];
+  expect(s.gap).toBe(12);
+  expect(s.parts[0]).toMatchObject({ gap: 5, width: 600 });
+  expect(s.parts[1].gap).toBeUndefined();
 });

@@ -6,7 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import LogoSmoke3D from "@/components/LogoSmoke3D";
 import RichText from "@/components/RichText";
 import CaseTags from "@/components/case/CaseTags";
-import { caseHref, getProject, homeCases } from "@/content/cases/listing";
+import { caseHref, getCaseLayout, projectFromSanity } from "@/content/cases";
 import { clean, editAttr } from "@/sanity/lib/clean";
 import { imageUrl } from "@/sanity/lib/image";
 import type { CasClientsData, HomeDoc } from "./homeTypes";
@@ -98,13 +98,12 @@ export default function CasClients({ casClients, doc }: { casClients: CasClients
     };
   }, []);
 
-  // Contenu du code : les cas de l'accueil dans Sanity (Pranéo, Rezo Partage, Isère Habitat) ne sont plus affichés
-  const cases = homeCases.flatMap((h) => {
-    const p = getProject(h.slug);
-    return p ? [{ ...p, ...h }] : [];
+  const cases = (casClients.cases ?? []).flatMap((c) => {
+    if (!c?.slug) return [];
+    const p = projectFromSanity(c);
+    return [{ ...p, logoWidth: getCaseLayout(p.slug).home?.logoWidth ?? p.home?.logo?.w }];
   });
-  // « Modestement. » retiré du titre (encore présent dans Sanity)
-  const title = (casClients.title ?? []).filter((l) => !clean(l).startsWith("Modestement"));
+  const title = casClients.title ?? [];
   const introSrc = imageUrl(casClients.image, 1072, 642);
 
   return (
@@ -149,12 +148,12 @@ export default function CasClients({ casClients, doc }: { casClients: CasClients
       <div ref={stackRef} className={styles.stack}>
         {cases.map(({ logoWidth, ...c }) => {
           const href = caseHref(c.slug);
-          const photo = `/images/cases/home-${c.slug}.webp`;
+          const photo = c.home?.photo;
           return (
             <div key={c.slug} className={styles.item}>
               <article id={`cas-${c.slug}`} className={styles.slide} data-slide aria-labelledby={`cas-${c.slug}-title`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img className={styles.bg} src={photo} alt="" loading="lazy" />
+                {photo && <img className={styles.bg} src={photo} alt="" loading="lazy" />}
                 <span className={styles.line} aria-hidden="true" />
 
                 {/* Nom du client qui défile en continu, derrière la photo */}
@@ -176,17 +175,19 @@ export default function CasClients({ casClients, doc }: { casClients: CasClients
                 <figure className={styles.card} data-fixed>
                   <a href={href} className={styles.cardLink} aria-hidden="true" tabIndex={-1}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img className={styles.cardImg} src={photo} alt="" width={1325} height={476} loading="lazy" />
+                    {photo && <img className={styles.cardImg} src={photo} alt="" width={1325} height={476} loading="lazy" />}
                   </a>
                   <figcaption className={styles.tag}>{c.sector}</figcaption>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    className={styles.logo}
-                    src={`/images/cases/home-${c.slug}-logo.png`}
-                    alt=""
-                    style={{ "--size": logoWidth } as React.CSSProperties}
-                    loading="lazy"
-                  />
+                  {c.home?.logo && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      className={styles.logo}
+                      src={c.home.logo.src}
+                      alt=""
+                      style={{ "--size": logoWidth } as React.CSSProperties}
+                      loading="lazy"
+                    />
+                  )}
                 </figure>
 
                 <div className={styles.info}>

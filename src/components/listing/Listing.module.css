@@ -78,6 +78,7 @@
   top: calc(407 * var(--u));
   left: calc(50% + 40 * var(--u));
   width: calc(560 * var(--u));
+  white-space: pre-line;
   color: rgba(255, 255, 255, 0.8);
   font-size: calc(18 * var(--u));
   line-height: 1.5;

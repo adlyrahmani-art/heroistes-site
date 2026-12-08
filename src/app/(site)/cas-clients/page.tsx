@@ -4,33 +4,37 @@ import SiteHeader from "@/components/SiteHeader";
 import CaseEffects from "@/components/case/CaseEffects";
 import CaseListing from "@/components/listing/CaseListing";
 import ListingHero from "@/components/listing/ListingHero";
+import { clean } from "@/sanity/lib/clean";
+import { imageUrl } from "@/sanity/lib/image";
+import { getCasesPage } from "@/sanity/lib/pages";
 
-const title = "Cas clients B2B : nos projets et leurs résultats | Héroïstes";
-const description =
-  "Acquisition, développement commercial, marque et digital : découvrez les projets B2B menés par Héroïstes, l’enjeu de chaque client et les résultats obtenus.";
-const images = [{ url: "/images/cases/listing-hero.webp", width: 2560, height: 1200, alt: "Cas clients Héroïstes" }];
-
-export const metadata: Metadata = {
-  title,
-  description,
-  openGraph: { title, description, siteName: "Héroïstes", locale: "fr_FR", type: "website", images },
-  twitter: { card: "summary_large_image", title, description, images },
-};
-
-/** Titre avant le footer, propre à cette page (Figma) : l’accueil garde le sien. */
-const lead = ["Votre prochaine étape :", "un premier échange"];
+export async function generateMetadata(): Promise<Metadata> {
+  const { page } = await getCasesPage();
+  const title = clean(page?.seo?.title) || "Cas clients | Héroïstes";
+  const description = clean(page?.seo?.description) || undefined;
+  const url = imageUrl(page?.seo?.image, 1200, 630);
+  const images = [url ? { url, width: 1200, height: 630, alt: title } : { url: "/images/cases/listing-hero.webp", width: 2560, height: 1200, alt: title }];
+  return {
+    title,
+    description,
+    openGraph: { title, description, siteName: "Héroïstes", locale: "fr_FR", type: "website", images },
+    twitter: { card: "summary_large_image", title, description, images },
+  };
+}
 
 /** Page « Cas clients » (Figma « Page Cas clients — V2 Listing ») : en-tête, filtre par expertise, projets en quinconce. */
-export default function CasesPage() {
+export default async function CasesPage() {
+  const { page, projects } = await getCasesPage();
   return (
     <>
       <SiteHeader anchorBase="/" current="casClients" />
       <main>
         <CaseEffects />
-        <ListingHero />
-        <CaseListing />
+        <ListingHero title={page?.title ?? []} lead={page?.lead} />
+        <CaseListing projects={projects} />
       </main>
-      <SiteFooter lead={lead} staticTone="light" flat />
+      {/* Titre avant le footer, propre à cette page : l'accueil garde le sien */}
+      <SiteFooter lead={page?.footerLead ?? []} staticTone="light" flat />
     </>
   );
 }

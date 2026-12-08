@@ -7,23 +7,15 @@ import { isotac } from "./isotac";
 import { orrizzon } from "./orrizzon";
 import { peektoria } from "./peektoria";
 import { praneo } from "./praneo";
-import type { CaseExtras, StaticCase } from "./types";
+import type { CaseLayout } from "./types";
 
 export type * from "./types";
-export { caseHref, expertises, getCaseNav, getProject, projects } from "./listing";
-export type { CaseTag, ExpertiseKey, Project } from "./listing";
+export { caseHref, expertises, getCaseNav, projectFromSanity } from "./listing";
+export type { CardData, CaseTag, ExpertiseKey, Project } from "./listing";
 
-const staticCases: Record<string, StaticCase> = { "air-ddm": airDdm, arkolia, bioport, isotac, orrizzon, peektoria };
-const extras: Record<string, CaseExtras> = { praneo, carpigiani, beauchamp, ...staticCases };
+const layouts: Record<string, CaseLayout> = { "air-ddm": airDdm, arkolia, beauchamp, bioport, carpigiani, isotac, orrizzon, peektoria, praneo };
 
-/** Sections de fin de page d'un cas (contenu statique provisoire) ; vide si le slug n'en a pas. */
-export function getCaseExtras(slug: string): CaseExtras {
-  return Object.hasOwn(extras, slug) ? extras[slug] : {};
+/** Réglages au pixel près d'un cas ; vides pour un cas créé dans le Studio (valeurs par défaut). */
+export function getCaseLayout(slug: string): CaseLayout {
+  return Object.hasOwn(layouts, slug) ? layouts[slug] : {};
 }
-
-/** Cas entièrement rédigé dans le code (pas encore dans Sanity). */
-export function getStaticCase(slug: string): StaticCase | undefined {
-  return Object.hasOwn(staticCases, slug) ? staticCases[slug] : undefined;
-}
-
-export const staticCaseSlugs = Object.keys(staticCases);

@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import RichText from "@/components/RichText";
-import type { CaseTag, StaticCase } from "@/content/cases";
+import type { CaseTag, HeroLayout } from "@/content/cases";
 import CaseTags from "./CaseTags";
 import styles from "./CaseHero.module.css";
 
@@ -15,7 +15,7 @@ export type CaseHeroData = {
   background?: Img;
   logo?: Img & { w: number; h: number; disc?: boolean };
   /** Réglages d'un cas rédigé dans le code (px à 1920). */
-  layout?: Pick<StaticCase["hero"], "headHeight" | "subtitleGap" | "introGap" | "introWidth" | "logoGap" | "top" | "bottom">;
+  layout?: HeroLayout;
 };
 
 /**

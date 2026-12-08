@@ -4,44 +4,57 @@ import RichText from "@/components/RichText";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import CaseEffects from "@/components/case/CaseEffects";
-import { caseHref, getProject } from "@/content/cases/listing";
-import { expertiseHref, expertisePages, getExpertise } from "@/content/expertises";
+import { caseHref, projectFromSanity } from "@/content/cases";
+import { expertiseDocId, expertiseHref, expertisePages, getExpertise } from "@/content/expertises";
 import { fr } from "@/lib/typography";
+import { clean } from "@/sanity/lib/clean";
+import { imageUrl } from "@/sanity/lib/image";
+import { getExpertise as getContent, getExpertiseNames } from "@/sanity/lib/pages";
+import { sized } from "@/components/case/fromSanity";
 import ExpertiseTabs from "./ExpertiseTabs";
 import styles from "./Expertise.module.css";
 
-export function expertiseMetadata(slug: string): Metadata {
-  const { name, seo } = getExpertise(slug);
-  const images = [{ url: `/images/expertises/${slug}.jpg`, alt: name }];
+export async function expertiseMetadata(slug: string): Promise<Metadata> {
+  const e = await getContent(expertiseDocId(slug));
+  const name = clean(e?.name) || getExpertise(slug).name;
+  const seo = { title: clean(e?.seo?.title) || `${name} | Héroïstes`, description: clean(e?.seo?.description) || undefined };
+  const url = imageUrl(e?.seo?.image ?? e?.image, 1200, 630);
+  const images = url ? [{ url, width: 1200, height: 630, alt: name }] : undefined;
   return {
     ...seo,
-    openGraph: { ...seo, siteName: "Héroïstes", locale: "fr_FR", type: "website", images },
-    twitter: { card: "summary_large_image", ...seo, images },
+    openGraph: { ...seo, siteName: "Héroïstes", locale: "fr_FR", type: "website", ...(images && { images }) },
+    twitter: { card: "summary_large_image", ...seo, ...(images && { images }) },
   };
 }
 
 /** Page d'une expertise (Figma « Final Pages »), même gabarit pour les cinq. */
-export default function ExpertisePage({ slug }: { slug: string }) {
-  const e = getExpertise(slug);
-  const i = expertisePages.indexOf(e);
-  const names = [...expertisePages.slice(i), ...expertisePages.slice(0, i)]; // l'expertise de la page en premier
-  const cases = e.cases.flatMap((s) => getProject(s) ?? []);
+export default async function ExpertisePage({ slug }: { slug: string }) {
+  const layout = getExpertise(slug);
+  const [c, saved] = await Promise.all([getContent(expertiseDocId(slug)), getExpertiseNames()]);
+  // Noms du Studio, dans l'ordre des onglets ; celui du code en attendant
+  const all = expertisePages.map((x) => ({ slug: x.slug, name: saved.get(expertiseDocId(x.slug)) || x.name }));
+  const i = expertisePages.indexOf(layout);
+  const names = [...all.slice(i), ...all.slice(0, i)]; // l'expertise de la page en premier
+  const e = { ...layout, ...names[0], name: c?.name || names[0].name };
+  const cases = (c?.cases ?? []).flatMap((x) => (x?.slug ? [projectFromSanity(x)] : []));
+  const main = sized(c?.image, 1664, 860);
+  const detail = sized(c?.detailImage, 620, 780);
 
   return (
     <>
       <SiteHeader anchorBase="/" current="expertises" />
       <main className={styles.page} data-case-dark data-reveal>
         <CaseEffects />
-        <ExpertiseTabs current={slug} />
+        <ExpertiseTabs current={slug} names={all} />
 
         <header className={`${styles.head} ${e.longTitle ? styles.long : ""}`}>
           <h1 className={styles.h1}>{e.name}</h1>
-          {e.subtitle && <p className={styles.sub}>{e.subtitle}</p>}
+          {c?.subtitle && <p className={styles.sub}>{c.subtitle}</p>}
         </header>
 
         <div className={`${styles.visual} ${e.shaded ? styles.shaded : ""} ${e.longTitle ? styles.lower : ""}`} style={{ "--name": e.nameSize } as CSSProperties}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/images/expertises/${slug}.webp`} alt="" width={1664} height={860} fetchPriority="high" />
+          {main && <img src={main} alt="" width={1664} height={860} fetchPriority="high" />}
           {/* Noms défilants, raccourcis à la souris ; les onglets portent déjà ces liens au clavier et aux lecteurs d'écran */}
           <div className={styles.names} aria-hidden="true">
             <span className={styles.sizer}>{e.name}</span>
@@ -49,7 +62,7 @@ export default function ExpertisePage({ slug }: { slug: string }) {
               {[0, 1, 2].map((k) => (
                 <div key={k}>
                   {names.map((x) =>
-                    x === e ? (
+                    x === names[0] ? (
                       <span key={x.slug}>{x.name}</span>
                     ) : (
                       <a key={x.slug} href={expertiseHref(x.slug)} tabIndex={-1}>
@@ -64,26 +77,26 @@ export default function ExpertisePage({ slug }: { slug: string }) {
         </div>
 
         <p className={styles.intro} data-in>
-          <RichText text={fr(e.intro)} />
+          <RichText text={fr(c?.intro ?? "")} />
         </p>
 
         <div className={styles.duo}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/images/expertises/${slug}-detail.webp`} alt="" width={620} height={780} loading="lazy" data-in />
-          <p data-in>{fr(e.text)}</p>
+          {detail && <img src={detail} alt="" width={620} height={780} loading="lazy" data-in />}
+          <p data-in>{fr(c?.text ?? "")}</p>
         </div>
 
         <div className={styles.band} aria-hidden="true">
           <div>
             {[0, 1].map((k) => (
-              <p key={k}>{`${e.band} — `.repeat(3)}</p>
+              <p key={k}>{`${c?.band ?? e.name} — `.repeat(3)}</p>
             ))}
           </div>
         </div>
 
         <div className={styles.blocks}>
-          {e.blocks.map((b) => (
-            <p key={b} data-in>
+          {(c?.blocks ?? []).map((b, k) => (
+            <p key={k} data-in>
               {fr(b)}
             </p>
           ))}
@@ -98,7 +111,7 @@ export default function ExpertisePage({ slug }: { slug: string }) {
               <article key={p.slug} data-in>
                 <div className={styles.photo}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/images/cases/card-${p.slug}.webp`} alt="" width={780} height={500} loading="lazy" />
+                  {p.card && <img src={p.card} alt="" width={780} height={500} loading="lazy" />}
                   <p>{p.sector}</p>
                 </div>
                 <h3>{p.name}</h3>

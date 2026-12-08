@@ -18,9 +18,11 @@ const FALLBACK_RATIO = 663 / 476;
 export default function CaseChapter({ chapter, doc, layout }: { chapter: ChapterData; doc: CaseDoc; layout?: ChapterLayout }) {
   const key = clean(chapter._key);
   const dims = chapter.image?.asset?.metadata?.dimensions;
-  const local = layout?.image;
-  const ratio = local ? local.w / local.h : dims?.width && dims?.height ? dims.width / dims.height : FALLBACK_RATIO;
-  const src = local?.src ?? imageUrl(chapter.image, Math.round(2 * IMG_H * ratio), 2 * IMG_H);
+  const size = layout?.imageSize;
+  const ratio = size ? size.w / size.h : dims?.width && dims?.height ? dims.width / dims.height : FALLBACK_RATIO;
+  const src = imageUrl(chapter.image, Math.round(2 * IMG_H * ratio), 2 * IMG_H);
+  const video = clean(chapter.video?.url);
+  const alt = clean(chapter.image?.alt) ?? "";
   const left = !!src && clean(chapter.imageSide) === "left";
   const untitled = !chapter.blocks?.[0]?.title?.length;
   const hasTitle = !!chapter.title?.length;
@@ -63,9 +65,9 @@ export default function CaseChapter({ chapter, doc, layout }: { chapter: Chapter
                   ))}
                 </h3>
               )}
-              {(layout?.blockTexts?.[i] ?? b.text) && (
+              {b.text && (
                 <p className={styles.text}>
-                  <RichText text={layout?.blockTexts?.[i] ?? b.text!} />
+                  <RichText text={b.text} />
                 </p>
               )}
             </div>
@@ -74,15 +76,15 @@ export default function CaseChapter({ chapter, doc, layout }: { chapter: Chapter
         {src && (
           <figure
             className={styles.figure}
-            style={{ aspectRatio: `${ratio}`, ...(local && { "--fig-h": local.h }) } as CSSProperties}
+            style={{ aspectRatio: `${ratio}`, ...(size && { "--fig-h": size.h }) } as CSSProperties}
             data-in
             data-sanity={editAttr(doc, `chapters[_key=="${key}"].image`)}
           >
-            {local?.video ? (
-              <CaseVideo src={local.video} poster={src} label={local.alt} />
+            {video ? (
+              <CaseVideo src={video} poster={src} label={alt} />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={src} alt={local?.alt ?? clean(chapter.image?.alt) ?? ""} loading="lazy" />
+              <img src={src} alt={alt} loading="lazy" />
             )}
           </figure>
         )}

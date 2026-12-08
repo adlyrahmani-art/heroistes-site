@@ -1,9 +1,9 @@
 import type { CSSProperties } from "react";
 import RichText from "@/components/RichText";
-import type { StaticCase } from "@/content/cases";
+import type { ChallengeLayout } from "@/content/cases";
 import styles from "./Case.module.css";
 
-type Challenge = Partial<Omit<StaticCase["challenge"], "lead" | "text">> & {
+type Challenge = ChallengeLayout & {
   title?: string | null;
   lead?: string | null;
   text?: string | null;

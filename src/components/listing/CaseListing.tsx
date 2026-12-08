@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import CaseTags from "@/components/case/CaseTags";
-import { caseHref, expertises, projects, type ExpertiseKey, type Project } from "@/content/cases/listing";
+import { caseHref, expertises, type ExpertiseKey, type Project } from "@/content/cases/listing";
 import Dust from "./Dust";
 import styles from "./Listing.module.css";
 
@@ -17,7 +17,7 @@ const matches = (p: Project, filter: Filter) => !filter || p.tags.some((t) => t.
  * Projets en quinconce, filtrables par expertise. Les cartes écartées restent dans la page (masquées) : elles
  * gardent leur état d'entrée, et tous les liens sont présents sans JavaScript.
  */
-export default function CaseListing() {
+export default function CaseListing({ projects }: { projects: Project[] }) {
   const [filter, setFilter] = useState<Filter>(null);
 
   const choose = (next: Filter) => {
@@ -62,7 +62,7 @@ export default function CaseListing() {
             <article key={p.slug} className={`${styles.card} ${rank % 2 === 1 ? styles.even : ""}`} hidden={rank < 0} data-in>
               <div className={styles.photo}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/images/cases/card-${p.slug}.webp`} alt="" width={780} height={500} loading={i < 2 ? "eager" : "lazy"} />
+                {p.card && <img src={p.card} alt="" width={780} height={500} loading={i < 2 ? "eager" : "lazy"} />}
                 <p className={styles.sector}>{p.sector}</p>
               </div>
               <p className={styles.rank} aria-hidden="true">

@@ -98,29 +98,21 @@ export type ChapterLayout = {
   blockGap?: number;
   /** Largeur de chaque bloc (même ordre que dans Sanity), quand deux blocs demandent des largeurs différentes. */
   blockWidths?: (number | undefined)[];
-  /** Texte de bloc ou image qui remplace celui de Sanity (nouvelle maquette, en attendant la mise à jour du Studio). */
-  blockTexts?: (string | undefined)[];
-  image?: CaseImage;
-};
-
-export type CaseExtras = {
-  /** Espacements des chapitres, dans l'ordre des chapitres Sanity. */
-  chapters?: (ChapterLayout | undefined)[];
-  /** Remplace le texte et la largeur de « Notre défi » venus de Sanity (même raison que `blockTexts`). */
-  challenge?: { text: string; width?: number };
-  results?: CaseResults;
-  cta?: CaseCta;
-  /** Écart avant les pastilles d'expertises de l'en-tête (45 par défaut). */
-  tagsGap?: number;
-  /** Espace sous le dernier chapitre (172 par défaut). */
-  endGap?: number;
+  /** Taille de l'image à 1920. */
+  imageSize?: { w: number; h: number };
 };
 
 /**
- * Image locale (public/), avec ses dimensions dans la maquette 1920.
+ * Image avec ses dimensions dans la maquette 1920.
  * `video` : fichier lu au clic ; l'image devient sa vignette, et `alt` décrit la vidéo.
  */
-export type CaseImage = { src: string; alt: string; w: number; h: number; video?: string };
+export type CaseImage = {
+  src: string;
+  alt: string;
+  w: number;
+  h: number;
+  video?: string;
+};
 
 /** Lien souligné. Sans adresse : affiché mais pas encore cliquable (URL à fournir). */
 export type CaseLink = { label: string; href?: string };
@@ -132,11 +124,31 @@ export type CasePart = { gap?: number } & (
   | { type: "text"; text: string; width?: number; center?: boolean }
   | { type: "bullets"; items: string[] }
   /** Blocs sur deux colonnes ; `x` : début de la seconde colonne (px, depuis la première). */
-  | { type: "grid"; blocks: CaseBlock[]; x: number; width: number; rowGap: number; textGap?: number }
+  | {
+      type: "grid";
+      blocks: CaseBlock[];
+      x: number;
+      width: number;
+      rowGap: number;
+      textGap?: number;
+    }
   /** Image d'un côté, texte centré en hauteur de l'autre. `width` : largeur du texte. */
-  | { type: "row"; side: "left" | "right"; image: CaseImage; title?: string[]; text: string; link?: CaseLink; width?: number }
+  | {
+      type: "row";
+      side: "left" | "right";
+      image: CaseImage;
+      title?: string[];
+      text: string;
+      link?: CaseLink;
+      width?: number;
+    }
   | { type: "wide"; image: CaseImage; link?: CaseLink }
-  | { type: "cycle"; center: string[]; note: string; steps: { title: string; note: string }[] }
+  | {
+      type: "cycle";
+      center: string[];
+      note: string;
+      steps: { title: string; note: string }[];
+    }
 );
 
 /** Chapitre d'un cas rédigé dans le code : très grand titre facultatif, puis des éléments libres. */
@@ -148,27 +160,51 @@ export type CaseSection = {
   parts: CasePart[];
 };
 
-/** Cas dont tout le contenu est dans le code (en attendant son passage dans Sanity). */
-export type StaticCase = Omit<CaseExtras, "challenge" | "chapters"> & {
-  name: string;
-  seo: { title: string; description: string };
-  hero: {
-    background: string;
-    logo: CaseImage;
-    subtitle: string[];
-    intro: string;
-    /** Hauteur du bloc logo + nom + sous-titre (380 par défaut) et écarts qui en dépendent. */
-    headHeight?: number;
-    subtitleGap?: number;
-    introGap?: number;
-    introWidth?: number;
-    /** Entre le logo et le nom (45 par défaut), et au-dessus du bloc (186 par défaut). */
-    logoGap?: number;
-    top?: number;
-    /** Sous les pastilles (64 par défaut). */
-    bottom?: number;
-  };
-  intro: { title: string[]; text: string; image: CaseImage; width?: number; imageGap?: number };
-  challenge: { lead: string; text?: string; width?: number; leadWidth?: number; gap?: number; textGap?: number };
-  sections: CaseSection[];
+export type HeroLayout = {
+  /** Hauteur du bloc logo + nom + sous-titre (380 par défaut) et écarts qui en dépendent. */
+  headHeight?: number;
+  subtitleGap?: number;
+  introGap?: number;
+  introWidth?: number;
+  /** Entre le logo et le nom (45 par défaut), et au-dessus du bloc (186 par défaut). */
+  logoGap?: number;
+  top?: number;
+  /** Sous les pastilles (64 par défaut). */
+  bottom?: number;
+};
+
+export type ChallengeLayout = { width?: number; leadWidth?: number; gap?: number; textGap?: number };
+
+/** Réglages d'un élément de chapitre (clé `_key` de Sanity) : écart au-dessus, largeurs, taille d'image. */
+export type PartLayout = {
+  gap?: number;
+  width?: number;
+  center?: boolean;
+  x?: number;
+  rowGap?: number;
+  textGap?: number;
+  image?: { w: number; h: number };
+};
+
+/**
+ * Réglages au pixel près d'un cas (px à 1920), calés sur ses maquettes. Le contenu est dans Sanity ; un élément
+ * ajouté dans le Studio sans réglage ici prend les valeurs par défaut.
+ */
+export type CaseLayout = {
+  hero?: HeroLayout;
+  /** Écart avant les pastilles d'expertises de l'en-tête (45 par défaut). */
+  tagsGap?: number;
+  /** Espace sous le dernier chapitre (172 par défaut). */
+  endGap?: number;
+  results?: Pick<CaseResults, "statSize" | "barWidth" | "place" | "background">;
+  cta?: Pick<CaseCta, "titleTop" | "subtitleGap" | "background" | "bar">;
+  intro?: { width?: number; imageGap?: number; image?: { w: number; h: number } };
+  challenge?: ChallengeLayout;
+  /** Chapitres « mise en page Pranéo », dans l'ordre. */
+  chapters?: (ChapterLayout | undefined)[];
+  /** Chapitres et éléments, par clé Sanity. */
+  sections?: Record<string, { gap?: number }>;
+  parts?: Record<string, PartLayout>;
+  /** Largeur du logo sur l'accueil (px de la maquette). */
+  home?: { logoWidth?: number };
 };

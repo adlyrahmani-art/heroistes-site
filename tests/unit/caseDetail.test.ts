@@ -35,7 +35,7 @@ test("caseStudy : champs de la page détail dans le groupe « Page détail »", 
   };
   expect(cs.groups.find((g) => g.name === "detail")?.title).toBe("Page détail");
   const detail = cs.fields.filter((f) => f.group === "detail").map((f) => f.name);
-  expect(detail).toEqual(["detailHero", "detailIntro", "challenge", "chapters"]);
+  expect(detail).toEqual(["detailHero", "detailIntro", "challenge", "chapters", "sections", "results", "cta"]);
   // Les champs historiques restent dans l'onglet Carte
   expect(cs.fields.find((f) => f.name === "highlights")?.group).toBe("carte");
 });

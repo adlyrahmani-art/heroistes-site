@@ -2,22 +2,21 @@ import type { Metadata } from "next";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import CaseEffects from "@/components/case/CaseEffects";
-import { linkedin, manifesto } from "@/content/agence";
 import { fr } from "@/lib/typography";
+import { clean } from "@/sanity/lib/clean";
+import { getAgence } from "@/sanity/lib/pages";
 import styles from "./agence.module.css";
 
-const title = "L’agence : un acheteur et un commercial réunis | Héroïstes";
-const description =
-  "Des achats d’un groupe de l’énergie à quinze ans de vente digitale : l’histoire des deux fondateurs d’Héroïstes et leur façon de décloisonner marketing et commerce.";
-
-export const metadata: Metadata = {
-  title,
-  description,
-  openGraph: { title, description, siteName: "Héroïstes", locale: "fr_FR", type: "website" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const a = await getAgence();
+  const title = clean(a?.seo?.title) || "L’agence | Héroïstes";
+  const description = clean(a?.seo?.description) || undefined;
+  return { title, description, openGraph: { title, description, siteName: "Héroïstes", locale: "fr_FR", type: "website" } };
+}
 
 /** Page L'agence (Figma « Page - L'agence, Manifeste simple ») : le manifeste, puis les profils LinkedIn. */
-export default function AgencePage() {
+export default async function AgencePage() {
+  const a = await getAgence();
   return (
     <>
       <SiteHeader anchorBase="/" current="agence" />
@@ -25,8 +24,8 @@ export default function AgencePage() {
         <CaseEffects />
         <h1 className="visually-hidden">L’agence Héroïstes</h1>
         <div className={styles.text}>
-          {manifesto.map((p) => (
-            <p key={p} data-in>
+          {(a?.manifesto ?? []).map((p, i) => (
+            <p key={i} data-in>
               {fr(p)}
             </p>
           ))}
@@ -34,10 +33,10 @@ export default function AgencePage() {
         <div className={styles.follow}>
           <h2>Nous suivre sur LinkedIn</h2>
           <ul>
-            {linkedin.map((l) => (
-              <li key={l.name}>
+            {(a?.linkedin ?? []).map((l) => (
+              <li key={clean(l._key)}>
                 {l.href ? (
-                  <a href={l.href} target="_blank" rel="noopener noreferrer">
+                  <a href={clean(l.href)} target="_blank" rel="noopener noreferrer">
                     <span>{l.name}</span> <i aria-hidden="true">↗</i>
                   </a>
                 ) : (

@@ -15,6 +15,200 @@
 export declare const internalGroqTypeReferenceTo: unique symbol;
 
 // Source: sanity.schema.json
+export type SanityFileAssetReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "sanity.fileAsset";
+};
+
+export type Video = {
+  asset?: SanityFileAssetReference;
+  media?: unknown; // Unable to locate the referenced type "media" in schema
+  _type: "file";
+};
+
+export type Link = {
+  label?: string;
+  href?: string;
+};
+
+export type CtaButton = {
+  label?: string;
+  href?: string;
+};
+
+export type CaseStudyReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "caseStudy";
+};
+
+export type CasesPage = {
+  _id: string;
+  _type: "casesPage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  language?: string;
+  title?: Array<string>;
+  lead?: string;
+  cases?: Array<
+    {
+      _key: string;
+    } & CaseStudyReference
+  >;
+  footerLead?: Array<string>;
+  seo?: Seo;
+};
+
+export type Seo = {
+  _type: "seo";
+  title?: string;
+  description?: string;
+  image?: ImageWithAlt;
+};
+
+export type AgencePage = {
+  _id: string;
+  _type: "agencePage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  language?: string;
+  manifesto?: Array<string>;
+  linkedin?: Array<{
+    name?: string;
+    href?: string;
+    _type: "linkedinProfile";
+    _key: string;
+  }>;
+  seo?: Seo;
+};
+
+export type ExpertisePage = {
+  _id: string;
+  _type: "expertisePage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  language?: string;
+  name?: string;
+  subtitle?: string;
+  image?: ImageWithAlt;
+  intro?: string;
+  detailImage?: ImageWithAlt;
+  text?: string;
+  band?: string;
+  blocks?: Array<string>;
+  cases?: Array<
+    {
+      _key: string;
+    } & CaseStudyReference
+  >;
+  seo?: Seo;
+};
+
+export type SanityImageAssetReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+};
+
+export type ImageWithAlt = {
+  _type: "imageWithAlt";
+  asset?: SanityImageAssetReference;
+  media?: unknown;
+  hotspot?: SanityImageHotspot;
+  crop?: SanityImageCrop;
+  alt?: string;
+};
+
+export type CaseCta = {
+  _type: "caseCta";
+  title?: Array<string>;
+  subtitle?: Array<string>;
+  text?: string;
+  button?: CtaButton;
+};
+
+export type CaseResults = {
+  _type: "caseResults";
+  title?: Array<string>;
+  subtitle?: string;
+  stats?: Array<{
+    value?: number;
+    approx?: boolean;
+    suffix?: "+" | "%";
+    label?: string;
+    labelLine2?: string;
+    text?: string;
+    _type: "caseStat";
+    _key: string;
+  }>;
+  summary?: string;
+  statement?: string;
+};
+
+export type CaseSection = {
+  _type: "caseSection";
+  title?: Array<string>;
+  subtitle?: Array<string>;
+  parts?: Array<
+    | {
+        text?: string;
+        _type: "caseText";
+        _key: string;
+      }
+    | {
+        items?: Array<string>;
+        _type: "caseBullets";
+        _key: string;
+      }
+    | {
+        blocks?: Array<{
+          title?: Array<string>;
+          text?: string;
+          _type: "caseGridBlock";
+          _key: string;
+        }>;
+        _type: "caseGrid";
+        _key: string;
+      }
+    | {
+        side?: "left" | "right";
+        image?: ImageWithAlt;
+        video?: Video;
+        title?: Array<string>;
+        text?: string;
+        link?: Link;
+        _type: "caseRow";
+        _key: string;
+      }
+    | {
+        image?: ImageWithAlt;
+        video?: Video;
+        link?: Link;
+        _type: "caseWide";
+        _key: string;
+      }
+    | {
+        center?: Array<string>;
+        note?: string;
+        steps?: Array<{
+          title?: string;
+          note?: string;
+          _type: "caseCycleStep";
+          _key: string;
+        }>;
+        _type: "caseCycle";
+        _key: string;
+      }
+  >;
+};
+
 export type CaseStudy = {
   _id: string;
   _type: "caseStudy";
@@ -25,14 +219,32 @@ export type CaseStudy = {
   title?: string;
   slug?: Slug;
   clientName?: string;
-  sector?:
-    | "Industrie"
-    | "Tech & SaaS"
-    | "Services B2B"
-    | "Distribution & logistique"
-    | "Bien-\xEAtre"
-    | "Promotion immobili\xE8re"
-    | "Associatif";
+  shortName?: string;
+  sector?: string;
+  cardSubtitle?: string;
+  figure?: {
+    value?: string;
+    suffix?: "+" | "\xB0";
+    text?: string;
+  };
+  tags?: Array<{
+    label?: string;
+    expertise?:
+      | "conseil"
+      | "commercial"
+      | "branding"
+      | "digital"
+      | "acquisition"
+      | "cybersecurite";
+    _type: "caseTag";
+    _key: string;
+  }>;
+  soon?: boolean;
+  cardImage?: ImageWithAlt;
+  navImage?: ImageWithAlt;
+  homeImage?: ImageWithAlt;
+  homeLogo?: ImageWithAlt;
+  seo?: Seo;
   keyFigures?: Array<{
     result?: string;
     detail?: string;
@@ -70,7 +282,6 @@ export type CaseStudy = {
         _key: string;
       } & ImageWithAlt)
   >;
-  seo?: Seo;
   detailHero?: {
     background?: ImageWithAlt;
     logo?: ImageWithAlt;
@@ -98,34 +309,23 @@ export type CaseStudy = {
       _key: string;
     }>;
     image?: ImageWithAlt;
+    video?: {
+      asset?: SanityFileAssetReference;
+      media?: unknown;
+      _type: "file";
+    };
     imageSide?: "left" | "right";
     textWidth?: number;
     _type: "caseChapter";
     _key: string;
   }>;
-};
-
-export type SanityImageAssetReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-};
-
-export type ImageWithAlt = {
-  _type: "imageWithAlt";
-  asset?: SanityImageAssetReference;
-  media?: unknown;
-  hotspot?: SanityImageHotspot;
-  crop?: SanityImageCrop;
-  alt?: string;
-};
-
-export type Seo = {
-  _type: "seo";
-  title?: string;
-  description?: string;
-  image?: ImageWithAlt;
+  sections?: Array<
+    {
+      _key: string;
+    } & CaseSection
+  >;
+  results?: CaseResults;
+  cta?: CaseCta;
 };
 
 export type Slug = {
@@ -241,13 +441,6 @@ export type Button = {
   _type: "button";
   label?: string;
   href?: string;
-};
-
-export type CaseStudyReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "caseStudy";
 };
 
 export type HomePage = {
@@ -519,16 +712,26 @@ export type Geopoint = {
 };
 
 export type AllSanitySchemaTypes =
-  | CaseStudy
+  | SanityFileAssetReference
+  | Video
+  | Link
+  | CtaButton
+  | CaseStudyReference
+  | CasesPage
+  | Seo
+  | AgencePage
+  | ExpertisePage
   | SanityImageAssetReference
   | ImageWithAlt
-  | Seo
+  | CaseCta
+  | CaseResults
+  | CaseSection
+  | CaseStudy
   | Slug
   | BlogPost
   | ContactRequest
   | ContactForm
   | Button
-  | CaseStudyReference
   | HomePage
   | SiteSettings
   | SanityImageCrop
@@ -610,7 +813,7 @@ export type SETTINGS_QUERY_RESULT = {
 
 // Source: src/sanity/lib/queries.ts
 // Variable: HOME_QUERY
-// Query: *[_type == "homePage" && language == "fr"][0]{  ...,  hero{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } },  engagements[]{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } },  logosBand{ ..., clients[]{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } },  besoins{ ..., items[]{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } } },  expertises{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } },  pourquoi{ ..., items[]{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } } },  plan{ ..., steps[]{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } } },  casClients{    ...,    image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } },    cases[]->{      _id, title, "slug": slug.current, clientName, sector, tag, question, logoSize, highlights, keyFigures,      image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }, background{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }, logo{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }    }  }}
+// Query: *[_type == "homePage" && language == "fr"][0]{  ...,  hero{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } },  engagements[]{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } },  logosBand{ ..., clients[]{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } },  besoins{ ..., items[]{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } } },  expertises{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } },  pourquoi{ ..., items[]{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } } },  plan{ ..., steps[]{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } } },  casClients{    ...,    image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } },    cases[]->{  _id, _type, "slug": slug.current, title, clientName, shortName, sector, cardSubtitle, figure, tags, soon,  cardImage{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }, navImage{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }, homeImage{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }, homeLogo{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }}  }}
 export type HOME_QUERY_RESULT = {
   _id: string;
   _type: "homePage";
@@ -812,29 +1015,32 @@ export type HOME_QUERY_RESULT = {
     } | null;
     cases: Array<{
       _id: string;
-      title: string | null;
+      _type: "caseStudy";
       slug: string | null;
+      title: string | null;
       clientName: string | null;
-      sector:
-        | "Associatif"
-        | "Bien-\xEAtre"
-        | "Distribution & logistique"
-        | "Industrie"
-        | "Promotion immobili\xE8re"
-        | "Services B2B"
-        | "Tech & SaaS"
-        | null;
-      tag: string | null;
-      question: string | null;
-      logoSize: number | null;
-      highlights: Array<string> | null;
-      keyFigures: Array<{
-        result?: string;
-        detail?: string;
-        _type: "keyFigure";
+      shortName: string | null;
+      sector: string | null;
+      cardSubtitle: string | null;
+      figure: {
+        value?: string;
+        suffix?: "\xB0" | "+";
+        text?: string;
+      } | null;
+      tags: Array<{
+        label?: string;
+        expertise?:
+          | "acquisition"
+          | "branding"
+          | "commercial"
+          | "conseil"
+          | "cybersecurite"
+          | "digital";
+        _type: "caseTag";
         _key: string;
       }> | null;
-      image: {
+      soon: boolean | null;
+      cardImage: {
         _type: "imageWithAlt";
         asset: {
           _id: string;
@@ -848,7 +1054,7 @@ export type HOME_QUERY_RESULT = {
         crop: SanityImageCrop | null;
         alt: string | null;
       } | null;
-      background: {
+      navImage: {
         _type: "imageWithAlt";
         asset: {
           _id: string;
@@ -862,7 +1068,21 @@ export type HOME_QUERY_RESULT = {
         crop: SanityImageCrop | null;
         alt: string | null;
       } | null;
-      logo: {
+      homeImage: {
+        _type: "imageWithAlt";
+        asset: {
+          _id: string;
+          url: string | null;
+          metadata: {
+            dimensions: SanityImageDimensions | null;
+          } | null;
+        } | null;
+        media?: unknown;
+        hotspot: SanityImageHotspot | null;
+        crop: SanityImageCrop | null;
+        alt: string | null;
+      } | null;
+      homeLogo: {
         _type: "imageWithAlt";
         asset: {
           _id: string;
@@ -957,7 +1177,7 @@ export type CONTACT_LEAD_QUERY_RESULT = {
 
 // Source: src/sanity/lib/queries.ts
 // Variable: CASE_STUDY_QUERY
-// Query: *[_type == "caseStudy" && language == "fr" && slug.current == $slug][0]{  ...,  "slug": slug.current,  image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }, background{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }, logo{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } },  body[]{ ..., _type == "imageWithAlt" => { ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } },  seo{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } },  detailHero{ ..., background{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }, logo{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } },  detailIntro{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } },  chapters[]{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } }}
+// Query: *[_type == "caseStudy" && language == "fr" && slug.current == $slug][0]{  ...,  "slug": slug.current,  image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }, background{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }, logo{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } },  body[]{ ..., _type == "imageWithAlt" => { ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } },  seo{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } },  detailHero{ ..., background{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }, logo{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } },  detailIntro{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } },  chapters[]{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }, video{ "url": asset->url } },  sections[]{ ..., parts[]{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }, video{ "url": asset->url } } },  cardImage{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }}
 export type CASE_STUDY_QUERY_RESULT = {
   _id: string;
   _type: "caseStudy";
@@ -968,14 +1188,63 @@ export type CASE_STUDY_QUERY_RESULT = {
   title?: string;
   slug: string | null;
   clientName?: string;
-  sector?:
-    | "Associatif"
-    | "Bien-\xEAtre"
-    | "Distribution & logistique"
-    | "Industrie"
-    | "Promotion immobili\xE8re"
-    | "Services B2B"
-    | "Tech & SaaS";
+  shortName?: string;
+  sector?: string;
+  cardSubtitle?: string;
+  figure?: {
+    value?: string;
+    suffix?: "\xB0" | "+";
+    text?: string;
+  };
+  tags?: Array<{
+    label?: string;
+    expertise?:
+      | "acquisition"
+      | "branding"
+      | "commercial"
+      | "conseil"
+      | "cybersecurite"
+      | "digital";
+    _type: "caseTag";
+    _key: string;
+  }>;
+  soon?: boolean;
+  cardImage: {
+    _type: "imageWithAlt";
+    asset: {
+      _id: string;
+      url: string | null;
+      metadata: {
+        dimensions: SanityImageDimensions | null;
+      } | null;
+    } | null;
+    media?: unknown;
+    hotspot: SanityImageHotspot | null;
+    crop: SanityImageCrop | null;
+    alt: string | null;
+  } | null;
+  navImage?: ImageWithAlt;
+  homeImage?: ImageWithAlt;
+  homeLogo?: ImageWithAlt;
+  seo: {
+    _type: "seo";
+    title?: string;
+    description?: string;
+    image: {
+      _type: "imageWithAlt";
+      asset: {
+        _id: string;
+        url: string | null;
+        metadata: {
+          dimensions: SanityImageDimensions | null;
+        } | null;
+      } | null;
+      media?: unknown;
+      hotspot: SanityImageHotspot | null;
+      crop: SanityImageCrop | null;
+      alt: string | null;
+    } | null;
+  } | null;
   keyFigures?: Array<{
     result?: string;
     detail?: string;
@@ -1064,25 +1333,6 @@ export type CASE_STUDY_QUERY_RESULT = {
         alt: string | null;
       }
   > | null;
-  seo: {
-    _type: "seo";
-    title?: string;
-    description?: string;
-    image: {
-      _type: "imageWithAlt";
-      asset: {
-        _id: string;
-        url: string | null;
-        metadata: {
-          dimensions: SanityImageDimensions | null;
-        } | null;
-      } | null;
-      media?: unknown;
-      hotspot: SanityImageHotspot | null;
-      crop: SanityImageCrop | null;
-      alt: string | null;
-    } | null;
-  } | null;
   detailHero: {
     background: {
       _type: "imageWithAlt";
@@ -1162,11 +1412,424 @@ export type CASE_STUDY_QUERY_RESULT = {
       crop: SanityImageCrop | null;
       alt: string | null;
     } | null;
+    video: {
+      url: string | null;
+    } | null;
     imageSide?: "left" | "right";
     textWidth?: number;
     _type: "caseChapter";
     _key: string;
   }> | null;
+  sections: Array<{
+    _key: string;
+    _type: "caseSection";
+    title?: Array<string>;
+    subtitle?: Array<string>;
+    parts: Array<
+      | {
+          items?: Array<string>;
+          _type: "caseBullets";
+          _key: string;
+          image: null;
+          video: null;
+        }
+      | {
+          center?: Array<string>;
+          note?: string;
+          steps?: Array<{
+            title?: string;
+            note?: string;
+            _type: "caseCycleStep";
+            _key: string;
+          }>;
+          _type: "caseCycle";
+          _key: string;
+          image: null;
+          video: null;
+        }
+      | {
+          blocks?: Array<{
+            title?: Array<string>;
+            text?: string;
+            _type: "caseGridBlock";
+            _key: string;
+          }>;
+          _type: "caseGrid";
+          _key: string;
+          image: null;
+          video: null;
+        }
+      | {
+          side?: "left" | "right";
+          image: {
+            _type: "imageWithAlt";
+            asset: {
+              _id: string;
+              url: string | null;
+              metadata: {
+                dimensions: SanityImageDimensions | null;
+              } | null;
+            } | null;
+            media?: unknown;
+            hotspot: SanityImageHotspot | null;
+            crop: SanityImageCrop | null;
+            alt: string | null;
+          } | null;
+          video: {
+            url: string | null;
+          } | null;
+          title?: Array<string>;
+          text?: string;
+          link?: Link;
+          _type: "caseRow";
+          _key: string;
+        }
+      | {
+          text?: string;
+          _type: "caseText";
+          _key: string;
+          image: null;
+          video: null;
+        }
+      | {
+          image: {
+            _type: "imageWithAlt";
+            asset: {
+              _id: string;
+              url: string | null;
+              metadata: {
+                dimensions: SanityImageDimensions | null;
+              } | null;
+            } | null;
+            media?: unknown;
+            hotspot: SanityImageHotspot | null;
+            crop: SanityImageCrop | null;
+            alt: string | null;
+          } | null;
+          video: {
+            url: string | null;
+          } | null;
+          link?: Link;
+          _type: "caseWide";
+          _key: string;
+        }
+    > | null;
+  }> | null;
+  results?: CaseResults;
+  cta?: CaseCta;
+} | null;
+
+// Source: src/sanity/lib/queries.ts
+// Variable: CASES_PAGE_QUERY
+// Query: *[_type == "casesPage" && language == "fr"][0]{  ...,  seo{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } },  cases[]->{  _id, _type, "slug": slug.current, title, clientName, shortName, sector, cardSubtitle, figure, tags, soon,  cardImage{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }, navImage{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }, homeImage{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }, homeLogo{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }}}
+export type CASES_PAGE_QUERY_RESULT = {
+  _id: string;
+  _type: "casesPage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  language: "fr";
+  title?: Array<string>;
+  lead?: string;
+  cases: Array<{
+    _id: string;
+    _type: "caseStudy";
+    slug: string | null;
+    title: string | null;
+    clientName: string | null;
+    shortName: string | null;
+    sector: string | null;
+    cardSubtitle: string | null;
+    figure: {
+      value?: string;
+      suffix?: "\xB0" | "+";
+      text?: string;
+    } | null;
+    tags: Array<{
+      label?: string;
+      expertise?:
+        | "acquisition"
+        | "branding"
+        | "commercial"
+        | "conseil"
+        | "cybersecurite"
+        | "digital";
+      _type: "caseTag";
+      _key: string;
+    }> | null;
+    soon: boolean | null;
+    cardImage: {
+      _type: "imageWithAlt";
+      asset: {
+        _id: string;
+        url: string | null;
+        metadata: {
+          dimensions: SanityImageDimensions | null;
+        } | null;
+      } | null;
+      media?: unknown;
+      hotspot: SanityImageHotspot | null;
+      crop: SanityImageCrop | null;
+      alt: string | null;
+    } | null;
+    navImage: {
+      _type: "imageWithAlt";
+      asset: {
+        _id: string;
+        url: string | null;
+        metadata: {
+          dimensions: SanityImageDimensions | null;
+        } | null;
+      } | null;
+      media?: unknown;
+      hotspot: SanityImageHotspot | null;
+      crop: SanityImageCrop | null;
+      alt: string | null;
+    } | null;
+    homeImage: {
+      _type: "imageWithAlt";
+      asset: {
+        _id: string;
+        url: string | null;
+        metadata: {
+          dimensions: SanityImageDimensions | null;
+        } | null;
+      } | null;
+      media?: unknown;
+      hotspot: SanityImageHotspot | null;
+      crop: SanityImageCrop | null;
+      alt: string | null;
+    } | null;
+    homeLogo: {
+      _type: "imageWithAlt";
+      asset: {
+        _id: string;
+        url: string | null;
+        metadata: {
+          dimensions: SanityImageDimensions | null;
+        } | null;
+      } | null;
+      media?: unknown;
+      hotspot: SanityImageHotspot | null;
+      crop: SanityImageCrop | null;
+      alt: string | null;
+    } | null;
+  }> | null;
+  footerLead?: Array<string>;
+  seo: {
+    _type: "seo";
+    title?: string;
+    description?: string;
+    image: {
+      _type: "imageWithAlt";
+      asset: {
+        _id: string;
+        url: string | null;
+        metadata: {
+          dimensions: SanityImageDimensions | null;
+        } | null;
+      } | null;
+      media?: unknown;
+      hotspot: SanityImageHotspot | null;
+      crop: SanityImageCrop | null;
+      alt: string | null;
+    } | null;
+  } | null;
+} | null;
+
+// Source: src/sanity/lib/queries.ts
+// Variable: EXPERTISE_QUERY
+// Query: *[_type == "expertisePage" && _id == $id][0]{  ...,  image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }, detailImage{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } },  seo{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } },  cases[]->{  _id, _type, "slug": slug.current, title, clientName, shortName, sector, cardSubtitle, figure, tags, soon,  cardImage{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }, navImage{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }, homeImage{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }, homeLogo{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }}}
+export type EXPERTISE_QUERY_RESULT = {
+  _id: string;
+  _type: "expertisePage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  language?: string;
+  name?: string;
+  subtitle?: string;
+  image: {
+    _type: "imageWithAlt";
+    asset: {
+      _id: string;
+      url: string | null;
+      metadata: {
+        dimensions: SanityImageDimensions | null;
+      } | null;
+    } | null;
+    media?: unknown;
+    hotspot: SanityImageHotspot | null;
+    crop: SanityImageCrop | null;
+    alt: string | null;
+  } | null;
+  intro?: string;
+  detailImage: {
+    _type: "imageWithAlt";
+    asset: {
+      _id: string;
+      url: string | null;
+      metadata: {
+        dimensions: SanityImageDimensions | null;
+      } | null;
+    } | null;
+    media?: unknown;
+    hotspot: SanityImageHotspot | null;
+    crop: SanityImageCrop | null;
+    alt: string | null;
+  } | null;
+  text?: string;
+  band?: string;
+  blocks?: Array<string>;
+  cases: Array<{
+    _id: string;
+    _type: "caseStudy";
+    slug: string | null;
+    title: string | null;
+    clientName: string | null;
+    shortName: string | null;
+    sector: string | null;
+    cardSubtitle: string | null;
+    figure: {
+      value?: string;
+      suffix?: "\xB0" | "+";
+      text?: string;
+    } | null;
+    tags: Array<{
+      label?: string;
+      expertise?:
+        | "acquisition"
+        | "branding"
+        | "commercial"
+        | "conseil"
+        | "cybersecurite"
+        | "digital";
+      _type: "caseTag";
+      _key: string;
+    }> | null;
+    soon: boolean | null;
+    cardImage: {
+      _type: "imageWithAlt";
+      asset: {
+        _id: string;
+        url: string | null;
+        metadata: {
+          dimensions: SanityImageDimensions | null;
+        } | null;
+      } | null;
+      media?: unknown;
+      hotspot: SanityImageHotspot | null;
+      crop: SanityImageCrop | null;
+      alt: string | null;
+    } | null;
+    navImage: {
+      _type: "imageWithAlt";
+      asset: {
+        _id: string;
+        url: string | null;
+        metadata: {
+          dimensions: SanityImageDimensions | null;
+        } | null;
+      } | null;
+      media?: unknown;
+      hotspot: SanityImageHotspot | null;
+      crop: SanityImageCrop | null;
+      alt: string | null;
+    } | null;
+    homeImage: {
+      _type: "imageWithAlt";
+      asset: {
+        _id: string;
+        url: string | null;
+        metadata: {
+          dimensions: SanityImageDimensions | null;
+        } | null;
+      } | null;
+      media?: unknown;
+      hotspot: SanityImageHotspot | null;
+      crop: SanityImageCrop | null;
+      alt: string | null;
+    } | null;
+    homeLogo: {
+      _type: "imageWithAlt";
+      asset: {
+        _id: string;
+        url: string | null;
+        metadata: {
+          dimensions: SanityImageDimensions | null;
+        } | null;
+      } | null;
+      media?: unknown;
+      hotspot: SanityImageHotspot | null;
+      crop: SanityImageCrop | null;
+      alt: string | null;
+    } | null;
+  }> | null;
+  seo: {
+    _type: "seo";
+    title?: string;
+    description?: string;
+    image: {
+      _type: "imageWithAlt";
+      asset: {
+        _id: string;
+        url: string | null;
+        metadata: {
+          dimensions: SanityImageDimensions | null;
+        } | null;
+      } | null;
+      media?: unknown;
+      hotspot: SanityImageHotspot | null;
+      crop: SanityImageCrop | null;
+      alt: string | null;
+    } | null;
+  } | null;
+} | null;
+
+// Source: src/sanity/lib/queries.ts
+// Variable: EXPERTISE_NAMES_QUERY
+// Query: *[_type == "expertisePage" && language == "fr"]{ _id, name }
+export type EXPERTISE_NAMES_QUERY_RESULT = Array<{
+  _id: string;
+  name: string | null;
+}>;
+
+// Source: src/sanity/lib/queries.ts
+// Variable: AGENCE_QUERY
+// Query: *[_type == "agencePage" && language == "fr"][0]{ ..., seo{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } } }
+export type AGENCE_QUERY_RESULT = {
+  _id: string;
+  _type: "agencePage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  language: "fr";
+  manifesto?: Array<string>;
+  linkedin?: Array<{
+    name?: string;
+    href?: string;
+    _type: "linkedinProfile";
+    _key: string;
+  }>;
+  seo: {
+    _type: "seo";
+    title?: string;
+    description?: string;
+    image: {
+      _type: "imageWithAlt";
+      asset: {
+        _id: string;
+        url: string | null;
+        metadata: {
+          dimensions: SanityImageDimensions | null;
+        } | null;
+      } | null;
+      media?: unknown;
+      hotspot: SanityImageHotspot | null;
+      crop: SanityImageCrop | null;
+      alt: string | null;
+    } | null;
+  } | null;
 } | null;
 
 // Source: src/sanity/lib/queries.ts
@@ -1180,10 +1843,14 @@ export type CASE_SLUGS_QUERY_RESULT = Array<{
 declare global {
   interface SanityQueries {
     '*[_type == "siteSettings" && language == "fr"][0]{\n  ...,\n  footer{ ..., visual{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } },\n  seo{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } }\n}': SETTINGS_QUERY_RESULT;
-    '*[_type == "homePage" && language == "fr"][0]{\n  ...,\n  hero{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } },\n  engagements[]{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } },\n  logosBand{ ..., clients[]{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } },\n  besoins{ ..., items[]{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } } },\n  expertises{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } },\n  pourquoi{ ..., items[]{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } } },\n  plan{ ..., steps[]{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } } },\n  casClients{\n    ...,\n    image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } },\n    cases[]->{\n      _id, title, "slug": slug.current, clientName, sector, tag, question, logoSize, highlights, keyFigures,\n      image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }, background{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }, logo{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }\n    }\n  }\n}': HOME_QUERY_RESULT;
+    '*[_type == "homePage" && language == "fr"][0]{\n  ...,\n  hero{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } },\n  engagements[]{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } },\n  logosBand{ ..., clients[]{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } },\n  besoins{ ..., items[]{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } } },\n  expertises{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } },\n  pourquoi{ ..., items[]{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } } },\n  plan{ ..., steps[]{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } } },\n  casClients{\n    ...,\n    image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } },\n    cases[]->{\n  _id, _type, "slug": slug.current, title, clientName, shortName, sector, cardSubtitle, figure, tags, soon,\n  cardImage{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }, navImage{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }, homeImage{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }, homeLogo{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }\n}\n  }\n}': HOME_QUERY_RESULT;
     '*[_type == "contactForm" && language == "fr"][0]': CONTACT_FORM_QUERY_RESULT;
     '*[_type == "homePage" && language == "fr"][0]{ contactLead }': CONTACT_LEAD_QUERY_RESULT;
-    '*[_type == "caseStudy" && language == "fr" && slug.current == $slug][0]{\n  ...,\n  "slug": slug.current,\n  image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }, background{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }, logo{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } },\n  body[]{ ..., _type == "imageWithAlt" => { ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } },\n  seo{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } },\n  detailHero{ ..., background{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }, logo{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } },\n  detailIntro{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } },\n  chapters[]{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } }\n}': CASE_STUDY_QUERY_RESULT;
+    '*[_type == "caseStudy" && language == "fr" && slug.current == $slug][0]{\n  ...,\n  "slug": slug.current,\n  image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }, background{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }, logo{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } },\n  body[]{ ..., _type == "imageWithAlt" => { ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } },\n  seo{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } },\n  detailHero{ ..., background{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }, logo{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } },\n  detailIntro{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } },\n  chapters[]{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }, video{ "url": asset->url } },\n  sections[]{ ..., parts[]{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }, video{ "url": asset->url } } },\n  cardImage{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }\n}': CASE_STUDY_QUERY_RESULT;
+    '*[_type == "casesPage" && language == "fr"][0]{\n  ...,\n  seo{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } },\n  cases[]->{\n  _id, _type, "slug": slug.current, title, clientName, shortName, sector, cardSubtitle, figure, tags, soon,\n  cardImage{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }, navImage{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }, homeImage{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }, homeLogo{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }\n}\n}': CASES_PAGE_QUERY_RESULT;
+    '*[_type == "expertisePage" && _id == $id][0]{\n  ...,\n  image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }, detailImage{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } },\n  seo{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } },\n  cases[]->{\n  _id, _type, "slug": slug.current, title, clientName, shortName, sector, cardSubtitle, figure, tags, soon,\n  cardImage{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }, navImage{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }, homeImage{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }, homeLogo{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } }\n}\n}': EXPERTISE_QUERY_RESULT;
+    '*[_type == "expertisePage" && language == "fr"]{ _id, name }': EXPERTISE_NAMES_QUERY_RESULT;
+    '*[_type == "agencePage" && language == "fr"][0]{ ..., seo{ ..., image{ ..., alt, hotspot, crop, asset->{ _id, url, metadata{ dimensions } } } } }': AGENCE_QUERY_RESULT;
     '*[_type == "caseStudy" && language == "fr" && defined(slug.current)]{ "slug": slug.current }': CASE_SLUGS_QUERY_RESULT;
   }
 }

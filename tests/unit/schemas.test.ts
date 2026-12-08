@@ -7,9 +7,9 @@ const fieldNames = (name: string) =>
     (f) => f.name,
   );
 
-test("les 6 documents existent", () => {
+test("les 9 documents existent", () => {
   expect(documents.map((d) => d.name).sort()).toEqual(
-    ["blogPost", "caseStudy", "contactForm", "contactRequest", "homePage", "siteSettings"].sort(),
+    ["agencePage", "blogPost", "caseStudy", "casesPage", "contactForm", "contactRequest", "expertisePage", "homePage", "siteSettings"].sort(),
   );
 });
 
@@ -23,14 +23,6 @@ test("homePage contient les lames dans l'ordre du site", () => {
     "pourquoi", "plan", "casClients", "blog", "faq", "contactLead",
   ];
   expect(fieldNames("homePage").filter((n) => order.includes(n))).toEqual(order);
-});
-
-test("caseStudy propose les 7 secteurs", () => {
-  const cs = documents.find((d) => d.name === "caseStudy") as { fields: { name: string; options?: { list: string[] } }[] };
-  expect(cs.fields.find((f) => f.name === "sector")?.options?.list).toEqual([
-    "Industrie", "Tech & SaaS", "Services B2B", "Distribution & logistique",
-    "Bien-être", "Promotion immobilière", "Associatif",
-  ]);
 });
 
 test("contactForm a des messages de succès, d'erreur et de limite par défaut", () => {
