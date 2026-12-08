@@ -48,3 +48,4 @@ sanity.schema.json
 # playwright
 /test-results/
 /playwright-report/
+.superpowers/
