@@ -22,7 +22,7 @@ export const expertisePages: Expertise[] = [
   { slug: "conseil", name: "Conseil", nameSize: 120 },
   { slug: "developpement-commercial", name: "Développement commercial", longTitle: true, nameSize: 88, shaded: true },
   { slug: "branding", name: "Branding et contenu", nameSize: 117 },
-  { slug: "digital", name: "Digital experience", nameSize: 120 },
+  { slug: "digital", name: "Digital Experience", nameSize: 120 },
   { slug: "acquisition", name: "Acquisition et performance", longTitle: true, nameSize: 89, shaded: true },
 ];
 

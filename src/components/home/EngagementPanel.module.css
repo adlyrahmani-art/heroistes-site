@@ -256,6 +256,11 @@
     text-align: left !important;
     align-items: flex-start !important;
   }
+  /* Le bouton garde un repère : sinon son fond de survol (::before) recouvre toute la carte au toucher */
+  .cta {
+    position: relative !important;
+    inset: auto !important;
+  }
   /* Mot fantôme derrière le contenu : il ne doit pas gêner la lecture des boutons */
   .ghost {
     top: auto;

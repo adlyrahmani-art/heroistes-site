@@ -1,4 +1,5 @@
 import RichText from "@/components/RichText";
+import Link from "next/link";
 import { clean, editAttr } from "@/sanity/lib/clean";
 import { imageUrl } from "@/sanity/lib/image";
 import WaveWord from "./WaveWord";
@@ -54,10 +55,10 @@ export default function EngagementPanel({ item, index, doc }: { item: Engagement
       </div>
 
       <a href="#expertises" className={`btn btn-ghost ${styles.cta}`}>Découvrez nos expertises</a>
-      <a href="#cas-clients" className={styles.cases}>
+      <Link href="/cas-clients" className={styles.cases}>
         <small>Voir nos</small>
         Cas clients
-      </a>
+      </Link>
     </article>
   );
 }
